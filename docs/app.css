@@ -239,16 +239,18 @@ header{gap:8px;padding-inline:20px}
 #modelNav span{display:flex;flex-direction:column;font-size:16px;font-weight:700;letter-spacing:1px}
 #modelNav b{color:#969da9;font:italic 750 11px/1 "Segoe UI",sans-serif;letter-spacing:1.18px;margin-top:3px}
 #modelNav::before{content:"选择模型";align-self:center;color:#9ba2ae;font-size:13px;padding-right:10px;white-space:nowrap}
-#wingControls{padding:16px 0 18px}
-#wingControls h2{font-size:15px}
-#wingControls .row:not(:first-child){margin-top:12px;font-size:13px;color:#cfd3dc}
-#wingControls output{font-size:12px;color:var(--orange);font-variant-numeric:tabular-nums}
-#wingControls input{margin-top:4px}
-body[data-model="icarus"] #wingControls+.poseJoints{padding-top:16px}
-body[data-model="icarus"] .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
-body[data-model="icarus"] .pose{padding:7px 10px;justify-content:center}
-body[data-model="icarus"] .pose span{font-size:12px}
-@media(max-width:950px){
+.accessories{padding:16px 0 18px}
+.accessories h2{font-size:15px}
+.accessories .row:not(:first-child){margin-top:12px;font-size:13px;color:#cfd3dc}
+.accessories output{font-size:12px;color:var(--orange);font-variant-numeric:tabular-nums}
+.accessories input{margin-top:4px}
+body:is([data-model="icarus"],[data-model="gaoking"]) .poseJoints{padding-top:16px}
+body:is([data-model="icarus"],[data-model="gaoking"]) .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
+body:is([data-model="icarus"],[data-model="gaoking"]) .pose{padding:7px 10px;justify-content:center}
+body:is([data-model="icarus"],[data-model="gaoking"]) .pose span{font-size:12px}
+#carrier{color:#ffac74;border:1px solid #ff99454d;background:#ff88280d;margin-left:auto;margin-right:0}
+#carrier:hover{background:#ff882821;color:white}
+@media(max-width:1020px){
   #modelNav::before{display:none}
   #modelNav a{padding:5px 11px;gap:8px}
   #modelNav span{font-size:14px}
@@ -257,32 +259,40 @@ body[data-model="icarus"] .pose span{font-size:12px}
   header{padding-inline:12px}
 }
 @media(max-width:800px){
-  #wingControls{padding:10px 0}
-  #wingControls .row:not(:first-child){margin-top:7px}
-  #wingControls input{height:22px}
-  body[data-model="icarus"] .pose{padding:4px 1px}
+  .accessories{padding:10px 0}
+  .accessories .row:not(:first-child){margin-top:7px}
+  .accessories input{height:22px}
+  body:is([data-model="icarus"],[data-model="gaoking"]) .pose{padding:4px 1px}
   #modelNav b{display:none}
   #modelNav a{height:36px;padding:5px 10px;gap:6px}
   #modelNav span{letter-spacing:0}
   #modelNav .logo{width:23px;height:22px}
 }
-@media(max-width:476px){
-  header{padding-inline:9px;gap:4px}
+@media(max-width:570px){
+  header{padding-inline:8px;gap:4px}
   #modelNav{gap:2px}
-  #modelNav a{padding-inline:7px;gap:4px}
+  #modelNav a{padding-inline:6px;gap:4px}
   #modelNav span{font-size:13px}
   #modelNav .logo{width:18px;height:17px}
-  body.posing:has(#install:not([hidden])) #modelNav .logo{display:none}
+  .tools .divider{display:none}
 }
-@media(max-width:384px){
+@media(max-width:480px){
   #modelNav .logo{display:none}
   #modelNav a{padding-inline:5px}
-  .tools .divider{display:none}
   header{padding-inline:6px}
 }
-@media(max-width:344px){
+@media(max-width:392px){
   #modelNav span{font-size:12px}
-  #modelNav a{padding-inline:3px}
-  .tools button.tool{width:26px}
+  #modelNav a{padding-inline:4px}
+  .tools button.tool{width:28px}
   #snapshot{width:28px;margin-left:1px}
+}
+@media(max-width:363px){
+  #modelNav a{padding-inline:2px}
+  .tools button.tool,#snapshot{width:25px}
+  header{padding-inline:3px;gap:2px}
+  .tools{gap:0}
+}
+@media(max-width:335px){
+  #modelNav span{font-size:11px}
 }

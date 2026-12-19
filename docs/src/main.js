@@ -3,10 +3,11 @@ const bar = document.querySelector('#loadBar');
 const retry = document.querySelector('#retry');
 const install = document.querySelector('#install');
 const requested = new URLSearchParams(location.search).get('model');
-const selection = document.querySelector(`#modelNav [data-model="${requested === 'icarus' ? 'icarus' : 'gaogod'}"]`);
+const selection = Array.from(document.querySelectorAll('#modelNav [data-model]'))
+  .find(link => link.dataset.model === requested) || document.querySelector('#modelNav [aria-current]');
 const modelId = selection.dataset.model;
 const title = selection.getAttribute('aria-label');
-const assetRoot = modelId === 'icarus' ? './assets/icarus/' : './assets/';
+const assetRoot = modelId === 'gaogod' ? './assets/' : './assets/' + modelId + '/';
 const profile = { id: modelId, title, combined: modelId === requested };
 
 document.querySelector('#modelNav [aria-current]')?.removeAttribute('aria-current');
@@ -20,6 +21,10 @@ text.textContent = '正在载入' + title + '…';
 if (modelId === 'icarus') {
   document.querySelector('#bookFoot').textContent = '步骤按照本模型的关节与转轴安排。可在「变形合体」中点选单只神兽，拖动进度查看折叠过程。';
   document.querySelector('#wingControls').hidden = false;
+} else if (modelId === 'gaoking') {
+  document.querySelector('#bookFoot').textContent = '参考万代 SMP 说明书第 9–10 页。兽王战车可单独查看，各神兽的折叠动作可在「变形合体」中细调。';
+  document.querySelector('#kingControls').hidden = false;
+  document.querySelector('#carrier').hidden = false;
 }
 
 retry.addEventListener('click', () => location.reload());

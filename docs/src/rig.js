@@ -11,6 +11,7 @@ export function createLinks(links) {
   z.steps=e.points.map(p=>new V().fromArray(p));
   z.q0=new T.Quaternion().fromArray(e.qa);z.q1=new T.Quaternion().fromArray(e.qb)
  }else if(e.parent<0){
+  if(e.car){z.mount=new V().fromArray(e.car);z.mounted=new T.Quaternion().fromArray(e.carQ)}
   z.steps=e.points.map(p=>new V().fromArray(p));z.arc=new V().fromArray(e.bend);
   z.q0=new T.Quaternion().fromArray(e.qa);z.q1=new T.Quaternion().fromArray(e.qb)
  }else{
@@ -22,7 +23,7 @@ export function createLinks(links) {
 }
 
 // Module movement, hinge travel and final seating share one continuous timeline.
-export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0) {
+export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, vehicleBlend=0) {
  for(const tr of spans){
   const t=getAmount(tr.unit);
   const {m,at,q,span}=tr;
@@ -39,8 +40,12 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0) {
    at.copy(A).lerp(B,v).lerp(C,b).lerp(D,f).addScaledVector(tr.arc,4*f*(1-f));
    if(tr.lift)at.y+=tr.lift*Math.sin(Math.PI*T.MathUtils.clamp((t-35)/40,0,1));
    if(tr.unit==='buffalo')at.y+=2.82*Math.max(0,1-((t-53)/18)**2)**2;
-   const a=tr.q0,c=tr.q1;
-   q.set(a.x+(c.x-a.x)*b,a.y+(c.y-a.y)*b,a.z+(c.z-a.z)*b,a.w+(c.w-a.w)*b).normalize();
+   const a=tr.q0,c=tr.q1,h=tr.qspan?ramp(t,...tr.qspan):b;
+   q.set(a.x+(c.x-a.x)*h,a.y+(c.y-a.y)*h,a.z+(c.z-a.z)*h,a.w+(c.w-a.w)*h).normalize();
+   if(vehicleBlend&&tr.mount){
+    at.lerp(tr.mount,vehicleBlend);
+    q.slerp(tr.mounted,vehicleBlend);
+   }
    m.makeRotationFromQuaternion(q).setPosition(at)
   }else{
    if(tr.name==='牛首接合')v=ramp(t,14,20)-ramp(t,30,35);
@@ -50,6 +55,7 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0) {
 
    // Additional pose controls use the same pivots as the folding carrier.
    let angle=tr.theta*v;
+   if (tr.deck) angle+=vehicleBlend*tr.deck;
    if (tr.ward) angle+=accessory(tr.ward,shield);
    if (tr.gaze) angle+=accessory(tr.gaze,gaze);
    q.setFromAxisAngle(tr.dir,angle);

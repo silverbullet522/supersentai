@@ -1,5 +1,5 @@
 {
-  "name": "百兽合体 · 牙吠神与牙吠伊卡洛斯",
+  "name": "百兽合体 · 牙吠王、牙吠神与牙吠伊卡洛斯",
   "short_name": "百兽合体",
   "lang": "zh-CN",
   "id": "./",
@@ -23,6 +23,10 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "牙吠王",
+      "url": "./?model=gaoking"
+    },
     {
       "name": "牙吠神",
       "url": "./?model=gaogod"

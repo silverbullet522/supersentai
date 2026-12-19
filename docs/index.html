@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
-<title>牙吠神与牙吠伊卡洛斯 · 五兽合体</title>
+<title>牙吠神、牙吠伊卡洛斯与牙吠王 · 五兽合体</title>
 <meta name="theme-color" content="#111317">
-<meta name="description" content="转动、拆合和摆放牙吠神与牙吠伊卡洛斯的交互式 3D 模型，逐步查看五只神兽与各处关节。">
+<meta name="description" content="转动、拆合和摆放牙吠神、牙吠伊卡洛斯与牙吠王的交互式 3D 模型，逐步查看五只神兽与各处关节。">
 <link rel="icon" href="./icons/emblem.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -23,6 +23,11 @@
 <path d="M0 9 11 12 7 2 17 11 20 18 19 21 11 16 14 22 8 19 9 23 4 18ZM48 9 37 12 41 2 31 11 28 18 29 21 37 16 34 22 40 19 39 23 44 18ZM20 11 24 3 28 11 24 19ZM2 21 12 26 10 22 20 26 24 21 28 26 38 22 36 26 46 21 36 31 30 30 24 38 18 30 12 31Z"/>
 </svg>
 <span>牙吠伊卡洛斯<b>GAO ICARUS</b></span></a>
+<a href="?model=gaoking" data-model="gaoking" aria-label="牙吠王">
+<svg class="logo" viewBox="0 0 44 41" aria-hidden="true">
+<path d="M22 0 28 13 22 20 16 13ZM10 4 14 5 15 13 21 22 12 17ZM34 4 30 5 29 13 23 22 32 17ZM0 11 9 14 11 19 21 24 13 24 8 22 12 30 5 27ZM44 11 35 14 33 19 23 24 31 24 36 22 32 30 39 27ZM14 26 20 27 22 30 24 27 30 26 27 31 22 34 17 31ZM10 31 15 33 22 37 29 33 34 31 31 37 22 41 13 37Z"/>
+</svg>
+<span>牙吠王<b>GAO KING</b></span></a>
 </nav>
 <div class="tools">
 <button id="install" class="tool" hidden title="安装应用" aria-label="安装应用">
@@ -86,7 +91,7 @@
 <div class="row ends"><span id="robotName">牙吠神</span><span>五只神兽</span></div>
 </section>
 <section>
-<div class="row"><h2>神兽分体</h2><button class="small" id="allUnits" data-icon="cube">查看全部</button></div>
+<div class="row"><h2>神兽分体</h2><button hidden id="carrier" class="small" data-icon="stack">兽王战车</button><button class="small" id="allUnits" data-icon="cube">查看全部</button></div>
 <div id="customFold" hidden><div class="row"><label for="moduleDial">独立变形</label><output id="foldLabel"></output></div><input type="range" min="0" max="100" value="100" id="moduleDial" step="0.1" aria-label="独立变形进度"><div id="hingeTools"><div id="axisBar">
 <button id="movePrevious" title="上一项" aria-label="上一项" disabled>‹</button>
 <select id="chooseAxis" aria-label="选择转轴或滑轨"></select>
@@ -105,7 +110,14 @@
 
 
 <section><div class="row"><h2 data-icon="stack">姿势预设</h2><button class="small" id="resetAll" data-icon="reset">全部复位</button></div><div id="poses"></div></section>
-<section id="wingControls" hidden>
+<section id="kingControls" class="accessories" hidden>
+<div class="row"><h2 data-icon="sliders">武器与面甲</h2><button class="small" id="resetKing" data-icon="reset">复位</button></div>
+<div class="row"><label for="sharkSword">鲨尾剑</label><output id="swordLevel" for="sharkSword"></output></div>
+<input id="sharkSword" type="range" min="0" max="100" step="1" value="0">
+<div class="row"><label for="kingFace">面甲切换</label><output id="faceLevel" for="kingFace"></output></div>
+<input id="kingFace" type="range" min="0" max="100" step="1" value="0">
+</section>
+<section id="wingControls" class="accessories" hidden>
 <div class="row"><h2 data-icon="sliders">猎鹰双翼</h2><button class="small" id="resetWings" data-icon="reset">复位双翼</button></div>
 <div class="row"><label for="wingShield">翼盾合拢</label><output id="shieldLevel" for="wingShield"></output></div>
 <input id="wingShield" type="range" min="0" max="100" step="1" value="0">
