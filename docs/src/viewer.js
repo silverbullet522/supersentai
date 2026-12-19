@@ -64,7 +64,7 @@ const joints={
 const name=k=>joints[k.split('.')[0]], fullName=k=>(k.endsWith('.L')?'左':k.endsWith('.R')?'右':'')+name(k)[0];
 const rad=Math.PI/180, clamp=T.MathUtils.clamp;
 const frame=$('stage'), canvas=$('model'), scene=new T.Scene(), root=new T.Group(), floor=new T.Group();
-const camera=new T.PerspectiveCamera(23,1,.12,500),center=new V(0,5.22,0),views=[[19,5],[0,0],[90,1],[-90,1],[180,1],[0,88.8]];
+const camera=new T.PerspectiveCamera(isKing ? 12 : 23,1,.12,500),center=new V(0,5.22,0),views=[[19,5],[0,0],[90,1],[-90,1],[180,1],[0,88.8]];
 let renderer, material, yaw=19,pitch=5,zoom=1,W=1,H=1,baseDist=32,selected='Shoulder.R',linked=false,active=0,tab=1,pose={},baseY=0,light=false;
 let redrawID=0,mem=[],future=[],meshes=[],parts={},dots={},shadow=[];
 const shadows=new T.Group();
@@ -82,16 +82,26 @@ function env(){
   const u=(x/nx-.5)*2*Math.PI,phi=(y/ny-.5)*Math.PI;
   v.set(Math.cos(u)*Math.cos(phi),Math.sin(phi),Math.sin(u)*Math.cos(phi));
   const i=(y*nx+x)*4;let a=.085+Math.max(0,v.y)*.19;data[i]=a;data[i+1]=a*1.04;data[i+2]=a*1.12;data[i+3]=1;
+  // A broad, graduated front reflection separates the black shin panels from the tires.
+  if(isKing){
+   const fill=.52*Math.pow(Math.max(0,v.z-.16*v.x+.21*v.y),9);
+   for(let j=0;j<3;j++)data[i+j]+=fill;
+  }
   for(const [f,r,t,w,h,c] of panels){let q=f.dot(v);if(q<=0)continue;let d=Math.max(Math.abs(r.dot(v)/(w*q)),Math.abs(t.dot(v)/(h*q)));
-   let k=clamp(10*(1-d),0,1);for(let j=0;j<3;j++)data[i+j]+=k*c[j]}
+   let k=clamp((isKing ? 3.2 : 10)*(1-d),0,1);for(let j=0;j<3;j++)data[i+j]+=k*c[j]}
  }
  let tex=new T.DataTexture(data,nx,ny,T.RGBAFormat,T.FloatType);tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true;
  let pm=new T.PMREMGenerator(renderer);const envmap=pm.fromEquirectangular(tex);scene.environment=envmap.texture;pm.dispose();tex.dispose();
  function dir(col,p,x,y,z){let l=new T.DirectionalLight(col,p);l.position.set(x,y,z);scene.add(l)}
+ if(isKing){
+  dir(0xfff9f1,1.08,-6,9,5);dir(0xe1e9fa,.51,6,2,4);
+  dir(0xffedcf,.93,4,5,-6);dir(0xe7f1ff,1.12,-5,3,-5);
+  return;
+ }
  dir(0xfff5e9,1.46,-5,10,7);dir(0xcfdeff,.60,6,4,5);dir(0xffe2af,1.37,3,6,-6);dir(0x9ac7ff,1.27,-5,4,-5);
 }
 function makeMaterial(){
- const mat=new T.MeshStandardMaterial({metalness:1,roughness:1,envMapIntensity:.69,vertexColors:true,side:T.DoubleSide});
+ const mat=new T.MeshStandardMaterial({metalness:1,roughness:1,envMapIntensity:isKing ? .65 : .69,vertexColors:true,side:T.DoubleSide});
  mat.onBeforeCompile=s=>{
   s.vertexShader='attribute vec3 coating; attribute vec3 glow; varying vec3 vFinish; varying vec3 vGlow;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFinish = coating; vGlow = glow;');
   s.fragmentShader='varying vec3 vFinish; varying vec3 vGlow;\n'+s.fragmentShader
@@ -455,10 +465,11 @@ function hero(force=false){
                   falcon:[12,13],giraffe:[27,6],deer:[26,7],rhino:[28,13],armadillo:[25,11]};
  if(!modelMode){
   const fold=ramp(pose.Icarus?.[0]||0,62,100);
-  views[0]=isIcarus?[13-7*fold,6+12*fold]:[19,5];
+  views[0]=isKing?[0,0]:isIcarus?[13-7*fold,6+12*fold]:[19,5];
  }
  else if(solo) views[0]=soloViews[solo];
  else if(inCarrier()) views[0]=[38,18];
+ else if(isKing) views[0]=[14*ramp(progress,0,35),4*ramp(progress,0,35)+11*ramp(progress,75,100)];
  else if(isIcarus) views[0]=[10,4+10*clamp((progress-75)/25,0,1)];
  else views[0]=[10+9*(1-clamp(progress/35,0,1)),5+10*clamp((progress-75)/25,0,1)];
  if(force||$('view').selectedIndex===0){
@@ -911,7 +922,7 @@ function init(){
   views[7]=[14,6];
  }
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=isKing ? .78 : .95;
  material=makeMaterial();
  setupControllers();
  buildGeometry(info,bin,addLink);
