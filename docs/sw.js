@@ -1,6 +1,6 @@
 // Keep the viewer and all model packs together across updates.
 const prefix = 'supersentai:' + self.registration.scope + ':';
-const version = 'gaoking-front-2';
+const version = 'gaoking-eagle-3';
 const cacheName = prefix + version;
 const files = [
   './index.html', './app.css', './manifest.webmanifest',

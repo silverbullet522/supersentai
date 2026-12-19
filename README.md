@@ -4,7 +4,7 @@
 
 在顶部切换模型。拖动模型旋转视角，用滚轮或双指缩放。拖动拆合进度可查看中间形态。点选单只神兽可查看转轴和滑轨，也可以在「分步合体」里逐步装配。
 
-- 牙吠王由狮子、雄鹰、鲨鱼、白虎和野牛组成。合体时主视角为正面，拖动即可从侧面检查胸部与头冠。[头胸特写](https://silverbullet522.github.io/supersentai/?model=gaoking&view=detail)可近看狮头和头冠。[雄鹰](https://silverbullet522.github.io/supersentai/?model=gaoking&view=wings)展开双翼时，头冠收为尾羽。[兽王战车](https://silverbullet522.github.io/supersentai/?model=gaoking&view=carrier)展示野牛展开后搭载其余四兽的形态。「关节摆姿」可调整鲨尾剑和面部造型。
+- 牙吠王由狮子、雄鹰、鲨鱼、白虎和野牛组成。合体时主视角为正面，拖动即可从侧面检查胸部与头冠。[头胸特写](https://silverbullet522.github.io/supersentai/?model=gaoking&view=detail)可近看狮头和头冠。[雄鹰](https://silverbullet522.github.io/supersentai/?model=gaoking&view=wings)单体可近看银金双色翼、分趾鹰爪和五片尾羽。合体时，尾羽翻成头冠，双翼翻面后围住狮头。[兽王战车](https://silverbullet522.github.io/supersentai/?model=gaoking&view=carrier)展示野牛展开后搭载其余四兽的形态。「关节摆姿」可调整鲨尾剑和面部造型。
 - 牙吠神可以单独查看[神鹰翻翼](https://silverbullet522.github.io/supersentai/?view=wings)和头冠回转等机构。
 - 牙吠伊卡洛斯由猎鹰、长颈鹿、鹿、犀牛和犰狳组成。可用[头胸特写](https://silverbullet522.github.io/supersentai/?model=icarus&view=detail)近看头盔、鹰首与足甲的折叠。打开「关节摆姿」，可拖动「翼盾合拢」[将双翼翻至胸前](https://silverbullet522.github.io/supersentai/?model=icarus&view=shield)，或在展翼时将蓝色圆瞳切换为金色竖瞳。
 

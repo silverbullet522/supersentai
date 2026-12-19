@@ -461,7 +461,7 @@ function refresh(reframe=true){
  syncInfo();if(reframe)fitModel();requestDraw();
 }
 function hero(force=false){
- const soloViews={lion:[24,9],eagle:[13,16],tiger:[23,8],bison:[19,12],leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4],
+ const soloViews={lion:[24,9],eagle:[19,10],tiger:[23,8],bison:[19,12],leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4],
                   falcon:[12,13],giraffe:[27,6],deer:[26,7],rhino:[28,13],armadillo:[25,11]};
  if(!modelMode){
   const fold=ramp(pose.Icarus?.[0]||0,62,100);
