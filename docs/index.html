@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
+<title>牙吠神 · 五兽合体 · 连续拆合</title>
+<meta name="theme-color" content="#111317">
+<meta name="description" content="转动、拆合和摆放牙吠神的交互式 3D 模型，逐步查看五只神兽与各处关节。">
+<link rel="icon" href="./icons/emblem.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./app.css">
+<link rel="modulepreload" href="./src/viewer.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 44 41" aria-hidden="true"><path d="M1 4 14 9 21 19 21 25 10 14 8 19 2 15ZM43 4 30 9 23 19 23 25 34 14 36 19 42 15ZM16 6 22 1 28 6 22 15ZM4 20 10 23 12 18 19 26 13 25 17 33 22 30 27 33 31 25 25 26 32 18 34 23 40 20 36 30 22 40 8 30Z"/></svg>
+<h1>牙吠神 <b>GAOGOD</b></h1><small>五兽合体 · 连续拆合</small></div>
+<div class="tools">
+<button id="install" class="tool" hidden title="安装应用" aria-label="安装应用">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+</button>
+<button id="undo" class="tool" title="撤销 (Ctrl+Z)" data-icon="undo" disabled></button>
+<button id="redo" class="tool" title="重做 (Ctrl+Y)" data-icon="redo" disabled></button>
+<span class="divider"></span>
+<button id="full" class="tool" title="全屏" data-icon="full"></button>
+<button id="favorites" class="tool" title="我的姿势" data-icon="bookmark"></button>
+<button id="snapshot" title="保存当前视角的 PNG 图片" data-icon="camera">保存图片</button></div>
+</header>
+<main>
+<div id="stage">
+<canvas id="model" tabindex="0" aria-label="牙吠神三维模型，拖动旋转，滚轮缩放，点选部位调整姿势"></canvas>
+<div id="pins" hidden></div>
+<div class="viewtools">
+<label class="view float"><i data-icon="cube" style="display:contents"></i><span id="viewName">主视角</span><select id="view" aria-label="相机视角"><option>主视角</option><option>正面</option><option>左侧面</option><option>右侧面</option><option>背面</option><option>俯视</option><option disabled>自由视角</option></select><i data-icon="down" style="display:contents"></i></label>
+<button class="float mini" id="points" aria-pressed="false">关节点<span class="switch"></span></button>
+</div>
+<button hidden class="float" id="solo" data-icon="cube">返回全组</button><button class="float" id="guide" data-icon="help" title="操作说明" aria-expanded="false"></button>
+<div class="float" id="help" hidden>
+<div>旋转视角<span>拖动 / 单指滑动</span></div>
+<div>平移视角<span>右键拖动 / 双指滑动</span></div>
+<div>缩放模型<span>滚轮 / 双指捏合</span></div>
+<div>变形合体<span>拖动拆合进度条</span></div><div>单独查看<span>点选神兽</span></div><div>选择关节<span>点选模型部位</span></div>
+<div>调整姿势<span>拖动关节点或滑杆</span></div>
+<div>聚焦部位<span>双击模型</span></div>
+<div>回到主视角<span>双击空白处</span></div></div>
+<div class="float bar">
+<button data-icon="minus" id="zoomOut" title="缩小"></button><output id="ratio">100%</output><button data-icon="plus" id="zoomIn" title="放大"></button><span class="divider"></span>
+<button id="fit" data-icon="fit" title="回到主视角"></button><button id="light" data-icon="sun" title="切换浅色背景"></button></div>
+<div class="float" role="status" id="notice" hidden></div>
+<div id="loading" role="status">
+<svg class="logo" viewBox="0 0 44 41" aria-hidden="true"><path d="M1 4 14 9 21 19 21 25 10 14 8 19 2 15ZM43 4 30 9 23 19 23 25 34 14 36 19 42 15ZM16 6 22 1 28 6 22 15ZM4 20 10 23 12 18 19 26 13 25 17 33 22 30 27 33 31 25 25 26 32 18 34 23 40 20 36 30 22 40 8 30Z"/></svg>
+<div id="loadText">正在载入牙吠神…</div>
+<progress id="loadBar" max="100" aria-label="载入进度"></progress>
+<button type="button" id="retry" hidden>重新载入</button>
+<noscript>请开启 JavaScript 以查看三维模型。</noscript>
+</div>
+</div>
+<aside><div id="modes"><button id="transform" data-icon="stack" class="on">变形合体</button><button id="book" data-icon="bookmark">分步合体</button><button id="articulate" data-icon="sliders">关节摆姿</button></div>
+<div id="bookPane" hidden>
+<section>
+<div class="row"><h2 id="opTitle"></h2><output id="partCount"></output></div>
+<div id="chapter"></div>
+<p id="phaseNote"></p>
+<div id="chapterNav"><button id="goBefore">上一步</button><button id="goAfter">下一步</button></div>
+</section>
+<section>
+<h2>合体步骤</h2>
+<div id="manualItems"></div>
+<p id="bookFoot">编号对应万代 SMP 说明书第 9–10 页。各片外甲全程随动，部分收纳件会调整尺寸。拖动进度条可查看中间位置。</p>
+</section>
+</div>
+<div id="modulePanel">
+<section>
+<div class="row"><h2 id="phaseName">五兽集结</h2><output id="progressValue">100%</output></div>
+<div class="phases"><button data-stage="0">合体</button><button data-stage="35">分离</button><button data-stage="75">展开</button><button data-stage="100">集结</button></div>
+<input type="range" min="0" max="100" value="100" id="progress" step="0.1" aria-label="整体拆合进度">
+<div class="row ends"><span>牙吠神</span><span>五只神兽</span></div>
+</section>
+<section>
+<div class="row"><h2>神兽分体</h2><button class="small" id="allUnits" data-icon="cube">查看全部</button></div>
+<div id="customFold" hidden><div class="row"><label for="moduleDial">独立变形</label><output id="foldLabel"></output></div><input type="range" min="0" max="100" value="100" id="moduleDial" step="0.1" aria-label="独立变形进度"><div id="hingeTools"><div id="axisBar">
+<button id="movePrevious" title="上一项" aria-label="上一项" disabled>‹</button>
+<select id="chooseAxis" aria-label="选择转轴或滑轨"></select>
+<button id="moveNext" title="下一项" aria-label="下一项">›</button>
+</div>
+<div id="jointPanel" hidden>
+<div class="row"><label for="sweep" id="sweepName">关节转角</label><output id="sweepVal"></output></div>
+<input id="sweep" type="range" min="0" max="100" step=".1" value="50" aria-label="调节选中机构">
+</div></div>
+</div>
+<div id="unitList"></div>
+<button id="doAction"></button>
+<div id="foldTips">点击神兽单独查看，拖动进度条拆合</div>
+</section>
+</div>
+
+
+<section><div class="row"><h2 data-icon="stack">姿势预设</h2><button class="small" id="resetAll" data-icon="reset">全部复位</button></div><div id="poses"></div></section>
+<section><div class="row"><h2 data-icon="sliders">关节调整</h2><button id="mirror" aria-pressed="false" title="同步调整左右对应关节">左右联动<span class="switch"></span></button></div>
+<div id="tabs"></div><div id="joints"></div><div id="sliders"></div>
+<button id="resetPart" data-icon="reset">复位当前关节</button>
+<div class="tips" data-icon="cursor">点选模型部位，切换对应关节</div>
+</section>
+</aside>
+</main>
+<dialog id="library">
+<div class="row"><h2 data-icon="bookmark">我的姿势</h2><button class="tool" id="closeLibrary" data-icon="close" title="关闭"></button></div>
+<form id="addPose"><input id="poseName" aria-label="姿势名称" placeholder="给当前姿势起个名字" maxlength="22" autocomplete="off"><button>保存当前姿势</button></form>
+<div id="savedList"></div><p id="saveHint"></p>
+</dialog>
+</body>
+</html>

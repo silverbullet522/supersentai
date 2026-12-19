@@ -1,0 +1,12 @@
+# Only the web app and its documentation belong in the public repository.
+*
+!/.gitignore
+!/README.md
+!/docs/
+!/docs/**
+.DS_Store
+Thumbs.db
+*.blend
+*.blend1
+*.env
+*.log

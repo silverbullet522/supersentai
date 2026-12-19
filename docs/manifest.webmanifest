@@ -1,0 +1,35 @@
+{
+  "name": "牙吠神 · 五兽合体",
+  "short_name": "牙吠神",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161b22",
+  "theme_color": "#111317",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "合体形态",
+      "url": "./?view=robot"
+    },
+    {
+      "name": "神鹰双翼",
+      "url": "./?view=wings"
+    }
+  ]
+}
