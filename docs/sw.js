@@ -1,6 +1,6 @@
 // Keep the viewer and both model packs together across updates.
 const prefix = 'supersentai:' + self.registration.scope + ':';
-const version = 'icarus-1';
+const version = 'icarus-falcon-2';
 const cacheName = prefix + version;
 const files = [
   './index.html', './app.css', './manifest.webmanifest',
@@ -35,13 +35,14 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith(prefix) && k !== cacheName).map(k => caches.delete(k)));
     await self.clients.claim();
-    // The original viewer ignores ?model=icarus. Reopen only explicit requests
-    // for the new figure intercepted by the old offline shell.
-    if (keys.includes(prefix + 'pinion-1')) {
+    // Old shells do not recognize the new figure or its detail view.
+    const original = keys.includes(prefix + 'pinion-1');
+    if (original || keys.includes(prefix + 'icarus-1')) {
       const tabs = await self.clients.matchAll({ type: 'window' });
       for (const tab of tabs) {
         const url = new URL(tab.url);
-        if (tab.url.startsWith(self.registration.scope) && url.searchParams.get('model') === 'icarus') {
+        if (tab.url.startsWith(self.registration.scope) && url.searchParams.get('model') === 'icarus'
+            && (original || url.searchParams.get('view') === 'detail')) {
           tab.navigate(tab.url).catch(() => {});
         }
       }

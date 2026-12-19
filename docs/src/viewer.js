@@ -352,7 +352,21 @@ function visibleBounds(unit){
  for(const m of meshes)if(m.visible&&(!unit||m.userData.unit===unit))box.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
  return box
 }
+// Follow the falcon's neck hinge so folding and posing keep the upper body centered.
+const falconPivot=isIcarus?spans.find(tr=>tr.name==='鹰颈抬起'):null;
+function detailFit(){
+ const bird=ramp(modelMode?getAmount('falcon'):0,40,73);
+ const shield=modelMode?0:ramp(pose.Icarus?.[0]||0,60,100);
+ center.set(0,.10-.5*bird,1.28+.21*bird).applyMatrix4(falconPivot.m);
+ center.sub(ctrlPoints.Waist).applyMatrix4(parts.Waist.matrixWorld);
+ center.y-=shield*1.67;
+ zoom=1;camera.aspect=W/H;
+ const height=(H<540?6.39:5.84)+bird*.51+shield*6.9;
+ baseDist=Math.max(height,(4.49+shield*3.37)/camera.aspect)/(2*Math.tan(camera.fov*rad*.5));
+ autoTarget.copy(center);autoDistance=baseDist;updateCamera();
+}
 function manualFit(){
+ if(falconPivot && $('view').selectedIndex===7 && (!solo||solo==='falcon'))return detailFit();
  let b=visibleBounds();b.getCenter(center);zoom=1;camera.aspect=W/H;updateCamera();
  const A=1/Math.tan(camera.fov*rad/2),u=new V().setFromMatrixColumn(camera.matrixWorld,0),v=new V().setFromMatrixColumn(camera.matrixWorld,1),w=new V().setFromMatrixColumn(camera.matrixWorld,2);
  let L=Infinity,R=-Infinity,B=Infinity,top=-Infinity,N=-Infinity,far=Infinity;
@@ -401,6 +415,7 @@ function syncInfo(){updatePrecision();axisUI();
   $('moduleDial').value=n;$('moduleDial').style.cssText='--l:0%;--r:'+n+'%';$('foldLabel').textContent=Number(n.toFixed(1))+'%';
  }
  $('allUnits').disabled=!solo;
+ if(falconPivot)$('view').options[7].disabled=!!solo&&solo!=='falcon';
  $('doAction').innerHTML=icon('stack')+(progress>0?'五兽合体':'拆分为五兽');
  $('foldTips').textContent=solo?'选择转轴或滑轨，拖动滑杆微调':'点选神兽查看转轴，拖动进度条拆合';
 }
@@ -853,6 +868,10 @@ function saveImage(){
  finally{renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);draw()}
 }
 function init(){
+ if(falconPivot){
+  $('view').add(new Option('头胸特写','detail'));
+  views[7]=[14,6];
+ }
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
  material=makeMaterial();
@@ -863,6 +882,7 @@ function init(){
  new ResizeObserver(resize).observe(frame);
  const view=new URLSearchParams(location.search).get('view');
  if(view==='robot'||(!view&&profile.combined))stage(0,false,true);
+ if(falconPivot&&view==='detail'){stage(0,false,true);setView(7)}
  if(view==='wings'){stage(isIcarus?75:54.35,false,true);inspect(isIcarus?'falcon':'condor')}
  if(isIcarus&&view==='shield'){
   active=presets.findIndex(([,p])=>p.Icarus?.[0]===100);

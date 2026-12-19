@@ -5,7 +5,7 @@
 在顶部切换模型。拖动模型旋转视角，用滚轮或双指缩放。拖动拆合进度可查看中间形态。点选单只神兽可查看转轴和滑轨，也可以在「分步合体」里逐步装配。
 
 - 牙吠神可以单独查看[神鹰翻翼](https://silverbullet522.github.io/supersentai/?view=wings)和头冠回转等机构。
-- 牙吠伊卡洛斯由猎鹰、长颈鹿、鹿、犀牛和犰狳组成。打开「关节摆姿」，可拖动「翼盾合拢」[将双翼翻至胸前](https://silverbullet522.github.io/supersentai/?model=icarus&view=shield)，或在展翼时将蓝色圆瞳切换为金色竖瞳。
+- 牙吠伊卡洛斯由猎鹰、长颈鹿、鹿、犀牛和犰狳组成。可用[头胸特写](https://silverbullet522.github.io/supersentai/?model=icarus&view=detail)近看头盔、鹰首与足甲的折叠。打开「关节摆姿」，可拖动「翼盾合拢」[将双翼翻至胸前](https://silverbullet522.github.io/supersentai/?model=icarus&view=shield)，或在展翼时将蓝色圆瞳切换为金色竖瞳。
 
 两台模型的自定义姿势分别保存在当前浏览器，也可保存当前视角的图片。模型和 Three.js 随站点一起发布。首次联网载入并完成缓存后，两台模型都可以离线使用。浏览器支持安装时，可通过工具栏或浏览器菜单将应用添加到设备。
 
@@ -30,7 +30,7 @@ GitHub Pages 从 `main` 分支的 `/docs` 发布，无需安装依赖或执行�
 ## 参考与许可
 
 - [万代 SMP 牙吠神](https://www.bandai.co.jp/candy/products/2027/1000253322.html) 和 [组装说明书](https://www.bandai.co.jp/candy/pdf/guide2022/1000174576.pdf)。
-- [万代 SMP 牙吠伊卡洛斯](https://www.bandai.co.jp/candy/products/2027/1000253319.html)、[组装说明书](https://www.bandai.co.jp/candy/pdf/guide2022/4549660737704000.pdf#page=12)和 [HeroFigure 实物图集](https://herofigure.net/blog-entry-8485.html)。
+- [万代 SMP 牙吠伊卡洛斯](https://www.bandai.co.jp/candy/products/2027/1000253319.html)、[组装说明书](https://www.bandai.co.jp/candy/pdf/guide2022/4549660737704000.pdf#page=12)、[HeroFigure 实物图集](https://herofigure.net/blog-entry-8485.html)、[のどかな日常 头盔和胸甲特写](https://nodokalife.com/smp-gaoicarus)及[ハニワの玩具部屋 变形实拍](https://herodaisuki.livedoor.blog/archives/88730542.html)。
 
 本项目为非官方三维展示模型。为兼顾单体与合体外观，部分关节行程与收纳结构经过调整。伊卡洛斯的枪罩与翼眼采用连体翻转结构，手动摆姿没有物理限位检测。
 
