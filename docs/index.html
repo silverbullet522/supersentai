@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
-<title>牙吠神 · 五兽合体 · 连续拆合</title>
+<title>牙吠神与牙吠伊卡洛斯 · 五兽合体</title>
 <meta name="theme-color" content="#111317">
-<meta name="description" content="转动、拆合和摆放牙吠神的交互式 3D 模型，逐步查看五只神兽与各处关节。">
+<meta name="description" content="转动、拆合和摆放牙吠神与牙吠伊卡洛斯的交互式 3D 模型，逐步查看五只神兽与各处关节。">
 <link rel="icon" href="./icons/emblem.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -14,8 +14,16 @@
 </head>
 <body>
 <header>
-<div class="brand"><svg class="logo" viewBox="0 0 44 41" aria-hidden="true"><path d="M1 4 14 9 21 19 21 25 10 14 8 19 2 15ZM43 4 30 9 23 19 23 25 34 14 36 19 42 15ZM16 6 22 1 28 6 22 15ZM4 20 10 23 12 18 19 26 13 25 17 33 22 30 27 33 31 25 25 26 32 18 34 23 40 20 36 30 22 40 8 30Z"/></svg>
-<h1>牙吠神 <b>GAOGOD</b></h1><small>五兽合体 · 连续拆合</small></div>
+<nav id="modelNav" aria-label="选择模型">
+<a href="?model=gaogod" data-model="gaogod" aria-label="牙吠神" aria-current="page">
+<svg class="logo" viewBox="0 0 44 41" aria-hidden="true"><path d="M1 4 14 9 21 19 21 25 10 14 8 19 2 15ZM43 4 30 9 23 19 23 25 34 14 36 19 42 15ZM16 6 22 1 28 6 22 15ZM4 20 10 23 12 18 19 26 13 25 17 33 22 30 27 33 31 25 25 26 32 18 34 23 40 20 36 30 22 40 8 30Z"/></svg>
+<span>牙吠神<b>GAOGOD</b></span></a>
+<a href="?model=icarus" data-model="icarus" aria-label="牙吠伊卡洛斯">
+<svg class="logo" viewBox="0 0 48 40" aria-hidden="true">
+<path d="M0 9 11 12 7 2 17 11 20 18 19 21 11 16 14 22 8 19 9 23 4 18ZM48 9 37 12 41 2 31 11 28 18 29 21 37 16 34 22 40 19 39 23 44 18ZM20 11 24 3 28 11 24 19ZM2 21 12 26 10 22 20 26 24 21 28 26 38 22 36 26 46 21 36 31 30 30 24 38 18 30 12 31Z"/>
+</svg>
+<span>牙吠伊卡洛斯<b>GAO ICARUS</b></span></a>
+</nav>
 <div class="tools">
 <button id="install" class="tool" hidden title="安装应用" aria-label="安装应用">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -50,7 +58,7 @@
 <div class="float" role="status" id="notice" hidden></div>
 <div id="loading" role="status">
 <svg class="logo" viewBox="0 0 44 41" aria-hidden="true"><path d="M1 4 14 9 21 19 21 25 10 14 8 19 2 15ZM43 4 30 9 23 19 23 25 34 14 36 19 42 15ZM16 6 22 1 28 6 22 15ZM4 20 10 23 12 18 19 26 13 25 17 33 22 30 27 33 31 25 25 26 32 18 34 23 40 20 36 30 22 40 8 30Z"/></svg>
-<div id="loadText">正在载入牙吠神…</div>
+<div id="loadText">正在载入模型…</div>
 <progress id="loadBar" max="100" aria-label="载入进度"></progress>
 <button type="button" id="retry" hidden>重新载入</button>
 <noscript>请开启 JavaScript 以查看三维模型。</noscript>
@@ -75,7 +83,7 @@
 <div class="row"><h2 id="phaseName">五兽集结</h2><output id="progressValue">100%</output></div>
 <div class="phases"><button data-stage="0">合体</button><button data-stage="35">分离</button><button data-stage="75">展开</button><button data-stage="100">集结</button></div>
 <input type="range" min="0" max="100" value="100" id="progress" step="0.1" aria-label="整体拆合进度">
-<div class="row ends"><span>牙吠神</span><span>五只神兽</span></div>
+<div class="row ends"><span id="robotName">牙吠神</span><span>五只神兽</span></div>
 </section>
 <section>
 <div class="row"><h2>神兽分体</h2><button class="small" id="allUnits" data-icon="cube">查看全部</button></div>
@@ -97,7 +105,14 @@
 
 
 <section><div class="row"><h2 data-icon="stack">姿势预设</h2><button class="small" id="resetAll" data-icon="reset">全部复位</button></div><div id="poses"></div></section>
-<section><div class="row"><h2 data-icon="sliders">关节调整</h2><button id="mirror" aria-pressed="false" title="同步调整左右对应关节">左右联动<span class="switch"></span></button></div>
+<section id="wingControls" hidden>
+<div class="row"><h2 data-icon="sliders">猎鹰双翼</h2><button class="small" id="resetWings" data-icon="reset">复位双翼</button></div>
+<div class="row"><label for="wingShield">翼盾合拢</label><output id="shieldLevel" for="wingShield"></output></div>
+<input id="wingShield" type="range" min="0" max="100" step="1" value="0">
+<div class="row"><label for="wingEye">翼眼切换</label><output id="eyeLevel" for="wingEye"></output></div>
+<input id="wingEye" type="range" min="0" max="100" step="1" value="0">
+</section>
+<section class="poseJoints"><div class="row"><h2 data-icon="sliders">关节调整</h2><button id="mirror" aria-pressed="false" title="同步调整左右对应关节">左右联动<span class="switch"></span></button></div>
 <div id="tabs"></div><div id="joints"></div><div id="sliders"></div>
 <button id="resetPart" data-icon="reset">复位当前关节</button>
 <div class="tips" data-icon="cursor">点选模型部位，切换对应关节</div>

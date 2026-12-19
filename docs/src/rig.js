@@ -22,7 +22,7 @@ export function createLinks(links) {
 }
 
 // Module movement, hinge travel and final seating share one continuous timeline.
-export function solveLinks(spans, getAmount, railAssist=0) {
+export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0) {
  for(const tr of spans){
   const t=getAmount(tr.unit);
   const {m,at,q,span}=tr;
@@ -37,6 +37,7 @@ export function solveLinks(spans, getAmount, railAssist=0) {
   if(tr.parent<0){
    const [A,B,C,D]=tr.steps,b=ramp(t,35,75),f=ramp(t,75,100);
    at.copy(A).lerp(B,v).lerp(C,b).lerp(D,f).addScaledVector(tr.arc,4*f*(1-f));
+   if(tr.lift)at.y+=tr.lift*Math.sin(Math.PI*T.MathUtils.clamp((t-35)/40,0,1));
    if(tr.unit==='buffalo')at.y+=2.82*Math.max(0,1-((t-53)/18)**2)**2;
    const a=tr.q0,c=tr.q1;
    q.set(a.x+(c.x-a.x)*b,a.y+(c.y-a.y)*b,a.z+(c.z-a.z)*b,a.w+(c.w-a.w)*b).normalize();
@@ -47,8 +48,17 @@ export function solveLinks(spans, getAmount, railAssist=0) {
    at.copy(tr.origin).addScaledVector(tr.rail,v);
    if(railAssist&&(tr.name.endsWith('翼外展')||tr.name.endsWith('翼伸出内轴')))at.x+=Math.sign(tr.rail.x)*railAssist;
 
-   q.setFromAxisAngle(tr.dir,tr.theta*v);
+   // Additional pose controls use the same pivots as the folding carrier.
+   let angle=tr.theta*v;
+   if (tr.ward) angle+=accessory(tr.ward,shield);
+   if (tr.gaze) angle+=accessory(tr.gaze,gaze);
+   q.setFromAxisAngle(tr.dir,angle);
    m.makeRotationFromQuaternion(q).setPosition(at).premultiply(spans[tr.parent].m)
   }
  }
+}
+
+function accessory(setting,value) {
+  const [degrees,a,b]=Array.isArray(setting)?setting:[setting,0,1];
+  return T.MathUtils.degToRad(degrees)*ramp(value,a,b);
 }

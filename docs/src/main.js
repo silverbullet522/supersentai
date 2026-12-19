@@ -2,6 +2,25 @@ const text = document.querySelector('#loadText');
 const bar = document.querySelector('#loadBar');
 const retry = document.querySelector('#retry');
 const install = document.querySelector('#install');
+const requested = new URLSearchParams(location.search).get('model');
+const selection = document.querySelector(`#modelNav [data-model="${requested === 'icarus' ? 'icarus' : 'gaogod'}"]`);
+const modelId = selection.dataset.model;
+const title = selection.getAttribute('aria-label');
+const assetRoot = modelId === 'icarus' ? './assets/icarus/' : './assets/';
+const profile = { id: modelId, title, combined: modelId === requested };
+
+document.querySelector('#modelNav [aria-current]')?.removeAttribute('aria-current');
+selection.setAttribute('aria-current', 'page');
+document.body.dataset.model = modelId;
+document.title = title + ' · 五兽合体';
+document.querySelector('#robotName').textContent = title;
+document.querySelector('#model').setAttribute('aria-label', title + '三维模型，拖动旋转，滚轮缩放，点选部位调整姿势');
+document.querySelector('#loading .logo').replaceWith(selection.querySelector('svg').cloneNode(true));
+text.textContent = '正在载入' + title + '…';
+if (modelId === 'icarus') {
+  document.querySelector('#bookFoot').textContent = '步骤按照本模型的关节与转轴安排。可在「变形合体」中点选单只神兽，拖动进度查看折叠过程。';
+  document.querySelector('#wingControls').hidden = false;
+}
 
 retry.addEventListener('click', () => location.reload());
 window.addEventListener('beforeinstallprompt', event => {
@@ -29,12 +48,12 @@ function decodeBase64(text) {
 }
 
 async function loadModel() {
-  const rig = await (await get('./assets/rig.json')).json();
+  const rig = await (await get(assetRoot + 'rig.json')).json();
   const groups = new Map();
   let loaded = 0;
   // JSON is served as a normal page resource even with download managers installed.
   await Promise.all(Object.entries(rig.units).map(async ([name, unit]) => {
-    const asset = await (await get('./assets/' + unit.file)).json();
+    const asset = await (await get(assetRoot + unit.file)).json();
     if (asset.unit !== name || asset.data.length !== unit.encoded) {
       throw new Error('Incomplete model group: ' + name);
     }
@@ -70,7 +89,7 @@ async function start() {
   const [{ mount }, model] = await Promise.all([import('./viewer.js'), loadModel()]);
   bar.value = 99;
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  mount(model.rig, model.geometry);
+  mount(model.rig, model.geometry, profile);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
       .catch(error => console.warn('无法启用离线缓存', error));

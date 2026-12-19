@@ -1,9 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
 import { buildGeometry } from './geometry.js';
 import { createLinks, solveLinks, ramp } from './rig.js';
-import { manualSteps } from './steps.js';
+import { manualSteps as gaogodSteps, icarusSteps } from './steps.js';
 
-export function mount(info, bin) {
+export function mount(info, bin, profile) {
+const isIcarus=profile.id==='icarus';
+const manualSteps=isIcarus?icarusSteps:gaogodSteps;
 const $=id=>document.getElementById(id), $$=sel=>Array.from(document.querySelectorAll(sel)), V=T.Vector3;
 const icons={
 bookmark:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4ZM9 9h6M12 6v6',
@@ -26,7 +28,12 @@ let noteTime;
 function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noteTime);noteTime=setTimeout(()=>$('notice').hidden=true,2100)}
 function pressed(el,b){el.setAttribute('aria-pressed',b?'true':'false')}
 function butt(text,fn,p,cls=''){const e=document.createElement('button');e.textContent=text;e.onclick=fn;e.className=cls;p.append(e);return e}
-const presets=[
+const presets=isIcarus ? [
+ ['展翼',{}],
+ ['突刺',{Head:[0,-12,0],Waist:[0,18,0],'Shoulder.R':[-46,-9,-10],'Elbow.R':[-32,13,11],'Shoulder.L':[-14,0,10],'Elbow.L':[-15,0,4],Icarus:[0,100,0]}],
+ ['鹿角钳',{Head:[0,16,0],Waist:[0,-10,0],'Shoulder.R':[-6,13,-10],'Elbow.R':[-15,0,-6],'Shoulder.L':[-50,0,8],'Elbow.L':[-23,-18,1],'Wrist.L':[0,-28,0]}],
+ ['翼盾',{Icarus:[100,100,0]}]
+] : [
  ['站立',{}],
  ['举刃',{Head:[4,-14,0],Waist:[0,10,0],'Shoulder.R':[-65,-10,-12],'Elbow.R':[-50,16,4],'Shoulder.L':[-9,-10,7],'Elbow.L':[-25,-10,0]}],
  ['豹击',{Head:[0,16,0],Waist:[0,-10,0],'Shoulder.R':[-6,15,-7],'Elbow.R':[-13,1,-7],'Shoulder.L':[-52,0,6],'Elbow.L':[-16,-21,1],'Wrist.L':[0,-26,0]}],
@@ -38,8 +45,8 @@ const joints={
  Waist:['腰部',['前后倾',-9,11],['转腰',-34,34],['侧倾',-10,10]],
  Shoulder:['肩部',['前后摆',-115,48],['扭转',-60,60],['侧抬',-78,78]],
  Elbow:['肘部',['屈伸',-100,20],['扭转',-40,40],['侧摆',-32,32]],
- Roll:['锯鲨',['俯仰',-20,22],['翻转',-95,95],['侧摆',-22,22]],
- Wrist:['豹首',['俯仰',-32,32],['翻转',-95,95],['侧摆',-24,24]],
+ Roll:[isIcarus?'长枪':'锯鲨',['俯仰',-20,22],['翻转',-95,95],['侧摆',-22,22]],
+ Wrist:[isIcarus?'鹿角':'豹首',['俯仰',-32,32],['翻转',-95,95],['侧摆',-24,24]],
  Hip:['髋部',['前后摆',-50,34],['扭转',-30,30],['开合',-30,30]],
  Knee:['膝部',['屈伸',-6,72],['扭转',-19,19],['侧摆',-15,15]],
  Ankle:['脚踝',['俯仰',-35,35],['扭转',-36,36],['侧倾',-22,22]]
@@ -47,7 +54,7 @@ const joints={
 const name=k=>joints[k.split('.')[0]], fullName=k=>(k.endsWith('.L')?'左':k.endsWith('.R')?'右':'')+name(k)[0];
 const rad=Math.PI/180, clamp=T.MathUtils.clamp;
 const frame=$('stage'), canvas=$('model'), scene=new T.Scene(), root=new T.Group(), floor=new T.Group();
-const camera=new T.PerspectiveCamera(23,1,.12,200),center=new V(0,5.22,0),views=[[19,5],[0,0],[90,1],[-90,1],[180,1],[0,88.8]];
+const camera=new T.PerspectiveCamera(23,1,.12,500),center=new V(0,5.22,0),views=[[19,5],[0,0],[90,1],[-90,1],[180,1],[0,88.8]];
 let renderer, material, yaw=19,pitch=5,zoom=1,W=1,H=1,baseDist=32,selected='Shoulder.R',linked=false,active=0,tab=1,pose={},baseY=0,light=false;
 let redrawID=0,mem=[],future=[],meshes=[],parts={},dots={},shadow=[];
 const shadows=new T.Group();
@@ -108,6 +115,8 @@ function makeFloor(){
 }
 const temp=new V(), up=new V(0,1,0);
 function applyPose(){
+ syncWings();
+ if(isIcarus&&!modelMode)hero();
  computeLinks();
  root.position.y=0;
  for(let k in parts){const [x,y,z]=pose[k]||[0,0,0];parts[k].rotation.set(x*rad,y*rad,z*rad,'YXZ')}
@@ -129,7 +138,7 @@ function updateCamera(){
  camera.lookAt(center);camera.updateMatrixWorld();camera.updateProjectionMatrix();
 }
 function fitModel(){
- if(modelMode)return manualFit();
+ if(modelMode||isIcarus)return manualFit();
  center.set(0,5.6,0);zoom=1;camera.aspect=W/H;updateCamera();
  const A=1/Math.tan(camera.fov*rad/2),u=new V().setFromMatrixColumn(camera.matrixWorld,0),v=new V().setFromMatrixColumn(camera.matrixWorld,1),w=new V().setFromMatrixColumn(camera.matrixWorld,2);
  const hf=W<600?.855:.898,vf=H<535?.733:.818;
@@ -163,7 +172,9 @@ function resize(){
 }
 
 
-const roster={leon:['神狮','胸躯'],condor:['神鹰','头冠与羽翼'],shark:['锯鲨','右臂'],jaguar:['美洲豹','左臂'],buffalo:['神牛','腰部与双腿']};
+const roster=isIcarus?{
+ falcon:['猎鹰','头胸与双翼'],giraffe:['长颈鹿','右臂'],deer:['鹿','左臂'],rhino:['犀牛','下半身'],armadillo:['犰狳','右脚']
+}:{leon:['神狮','胸躯'],condor:['神鹰','头冠与羽翼'],shark:['锯鲨','右臂'],jaguar:['美洲豹','左臂'],buffalo:['神牛','腰部与双腿']};
 const units=Object.keys(roster),linkages=[],ctrlPoints={},unitShadows={},soloBox=new T.Box3(),resetQ=new T.Quaternion();
 let modelMode=false,progress=0,mixed=null,solo='',sampler=false;
 function setupControllers(){
@@ -192,14 +203,17 @@ function neutral(){
  root.position.y=0
 }
 const unwind=x=>Math.acos(1-2*clamp(x,0,1))/Math.PI;
-function computeLinks(){const lift=liftNeck();
- solveLinks(spans, modelMode ? getAmount : () => 0, railAssist);
+function computeLinks(){
+ const lift=isIcarus?0:liftNeck();
+ const [shield,eye]=isIcarus&&!modelMode&&pose.Icarus?pose.Icarus:[0,0];
+ solveLinks(spans,modelMode?getAmount:()=>0,railAssist,shield/100,eye/100);
  for(const mesh of meshes){
   const tr=mesh.userData.axis;
   mesh.visible=!modelMode||!solo||solo===tr.unit;
   const mat=mesh.matrix.copy(tr.m);
   mat.setPosition(temp.setFromMatrixPosition(tr.m).sub(ctrlPoints[mesh.name]));
-  if(tr.name==='压回定位槽'&&mesh.name==='Waist')mat.elements[13]+=lift;mesh.matrixWorldNeedsUpdate=true
+  if(lift && tr.name==='压回定位槽' && mesh.name==='Waist')mat.elements[13]+=lift;
+  mesh.matrixWorldNeedsUpdate=true
  }
 }
 let focusPart=null,priorUnit='',localOps=[];
@@ -217,11 +231,12 @@ function axisUI(){
  if(priorUnit!==solo){
   priorUnit=solo;focusPart=null;
   if(solo){
-   localOps=spans.filter(t=>!t.adjust&&t.unit===solo&&t.parent>=0).sort((a,b)=>Math.max(...b.span)-Math.max(...a.span));
+   localOps=spans.filter(t=>!t.adjust&&t.unit===solo&&t.parent>=0&&(t.theta||t.rail.lengthSq()>0)).sort((a,b)=>Math.max(...b.span)-Math.max(...a.span));
    $('chooseAxis').replaceChildren(new Option('查看转轴与滑轨',''));
    for(const tr of localOps)$('chooseAxis').add(new Option(angleName(tr)+'   ·   '+trackName(tr),tr.i));
   }
  }
+ $('hingeTools').hidden=!localOps.length;
  $('jointPanel').hidden=!focusPart;
  $('movePrevious').disabled=!focusPart||localOps.indexOf(focusPart)===0;
  $('moveNext').disabled=localOps.length===0||localOps.at(-1)===focusPart;
@@ -305,7 +320,15 @@ function drawLayout(){
  const contact=modelMode?1-ramp(progress,35,42):1;shadows.children[0].visible=!modelMode||!solo;shadows.children[0].material.opacity=.52*contact;
  for(const [k,s] of Object.entries(unitShadows)){
   s.visible=false;
-  if(modelMode&&!solo&&progress>66){
+  if(isIcarus && modelMode && !solo && progress>66){
+   // Use current mesh bounds for the airborne falcon and the four ground units.
+   const box=visibleBounds(k);
+   const size=box.getSize(new V()),pos=box.getCenter(new V());
+   s.visible=true;
+   s.position.set(pos.x,-.016,pos.z);
+   s.scale.set(Math.min(2,size.x*.34),Math.min(1.65,size.z*.34),1);
+   s.material.opacity=ramp(progress,66,75)*Math.max(.08,.75-Math.max(0,box.min.y)*.27);
+  }else if(modelMode&&!solo&&progress>66){
    let x=info.origins[k];
    if(k==='buffalo'||progress>86){
     s.visible=true;
@@ -319,13 +342,14 @@ function drawLayout(){
  floor.scale.setScalar(modelMode&&progress>75?1+(.4*(progress-75)/25):1);
  if(solo&&modelMode){
   let b=visibleBounds(),s=unitShadows[solo],bc=b.getCenter(new V()),size=b.getSize(new V());
+  if(isIcarus)s.scale.set(Math.min(2,size.x*.34),Math.min(1.65,size.z*.34),1);
   s.visible=true;s.position.set(bc.x,b.min.y-.018,bc.z);s.material.opacity=.65;
   floor.position.set(bc.x,b.min.y,bc.z);floor.scale.setScalar(Math.max(size.x,size.z)*.125)
  }else floor.position.set(0,0,0);
 }
-function visibleBounds(){
+function visibleBounds(unit){
  const box=new T.Box3(),q=new T.Box3();
- for(const m of meshes)if(m.visible)box.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+ for(const m of meshes)if(m.visible&&(!unit||m.userData.unit===unit))box.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
  return box
 }
 function manualFit(){
@@ -356,7 +380,9 @@ function syncInfo(){updatePrecision();axisUI();
  for(const [key,status] of [['transform',modelMode],['articulate',!modelMode]]){
   $(key).classList.toggle('on',status);pressed($(key),status)
  }
- const state=progress===100?'五兽集结':progress===0?'牙吠神':progress===35?'模块分离':progress===75?'五兽展开':progress<6?'头冠回转':progress<14?'神鹰对接':progress<21?'双臂插接':progress<35?'躯干对接':progress<75?'关节折叠':'队形调整';
+ const state=progress===100?'五兽集结':progress===0?profile.title:progress===35?'模块分离':progress===75?'五兽展开':
+  isIcarus&&progress<35?'模块对接':progress<6?'头冠回转':progress<14?'神鹰对接':progress<21?'双臂插接':
+  progress<35?'躯干对接':progress<75?'关节折叠':'队形调整';
  $('phaseName').textContent=mixed?'独立变形':state;
  $('progress').value=progress;
  $('progressValue').textContent=Number(progress.toFixed(1))+'%';
@@ -384,7 +410,15 @@ function refresh(reframe=true){
  syncInfo();if(reframe)fitModel();requestDraw();
 }
 function hero(force=false){
- views[0]=!modelMode?[19,5]:solo?(({leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4]})[solo]):[10+9*(1-clamp(progress/35,0,1)),5+10*clamp((progress-75)/25,0,1)];
+ const soloViews={leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4],
+                  falcon:[12,13],giraffe:[27,6],deer:[26,7],rhino:[28,13],armadillo:[25,11]};
+ if(!modelMode){
+  const fold=ramp(pose.Icarus?.[0]||0,62,100);
+  views[0]=isIcarus?[13-7*fold,6+12*fold]:[19,5];
+ }
+ else if(solo) views[0]=soloViews[solo];
+ else if(isIcarus) views[0]=[10,4+10*clamp((progress-75)/25,0,1)];
+ else views[0]=[10+9*(1-clamp(progress/35,0,1)),5+10*clamp((progress-75)/25,0,1)];
  if(force||$('view').selectedIndex===0){
   [yaw,pitch]=views[0];$('view').selectedIndex=0;$('viewName').textContent='主视角'
  }
@@ -615,6 +649,40 @@ function updateSliders(){
   bar.style.setProperty('--l',Math.min(zero,pos)+'%');bar.style.setProperty('--r',Math.max(zero,pos)+'%');
  })
 }
+// Wing controls belong to a pose, independently of the five-unit timeline.
+function syncWings(){
+ if(!isIcarus) return;
+ const [shield,eye]=pose.Icarus||[0,0,0];
+ const write=(key,output,value,label)=>{
+  const input=$(key);
+  input.value=value;
+  input.style.cssText='--l:0%;--r:'+value+'%';
+  const valueText=label+' · '+value+'%';
+  input.setAttribute('aria-valuetext',valueText);
+  $(output).textContent=valueText;
+ };
+ write('wingShield','shieldLevel',shield,shield===0?'展翼':shield===100?'翼盾':'收拢');
+ write('wingEye','eyeLevel',eye,eye===0?'蓝瞳':eye===100?'金瞳':'蓝瞳 → 金瞳');
+ $('resetWings').disabled=!(shield||eye);
+}
+function initWings(){
+ if(!isIcarus)return;
+ for(const [axis,id] of ['wingShield','wingEye'].entries()){
+  const input=$(id);
+  let editing=false;
+  input.oninput=()=>{
+   if(!editing)remember();
+   editing=true;
+   (pose.Icarus??=[0,0,0])[axis]=+input.value;
+   edited();
+   if(axis===0 && zoom===1 && $('view').selectedIndex!==6)fitModel();
+  };
+  input.onchange=input.onblur=()=>{editing=false};
+ }
+ $('resetWings').onclick=()=>{
+  remember();delete pose.Icarus;edited();fitModel()
+ };
+}
 function drawControls(){
  mark();$('tabs').replaceChildren();$('joints').replaceChildren();$('sliders').replaceChildren();
  groups.forEach(([label,keys],i)=>{const el=butt(label,()=>choose(keys[0]),$('tabs'),i===tab?'on':'');pressed(el,i===tab)});
@@ -637,17 +705,32 @@ function drawControls(){
  updateSliders()
 }
 function makeCards(){
- let c=new T.PerspectiveCamera(20,1,.1,150);
- const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
- cv.width=cv.height=264;
- renderer.setPixelRatio(1);renderer.setSize(264,264,false);
+ const width=isIcarus?396:264;
+ const c=new T.PerspectiveCamera(20,width/264,.1,200);
+ renderer.setPixelRatio(1);renderer.setSize(width,264,false);
  floor.visible=shadows.visible=false;
  presets.forEach(([label,p],i)=>{
   const el=butt('',()=>preset(i),$('poses'),'pose');
-  el.innerHTML='<canvas width="264" height="264" aria-hidden="true"></canvas><span>'+label+'</span>';
+  el.innerHTML='<canvas width="'+width+'" height="264" aria-hidden="true"></canvas><span>'+label+'</span>';
   pose=structuredClone(p);applyPose();
-  let look=new V([-.09,-.95,.12,-.67][i],5.51,0);
-  c.position.set([.29,.55,.6,.38][i],.11,1).normalize().multiplyScalar([36,37,36,40][i]).add(look);
+  const look=isIcarus?visibleBounds().getCenter(new V()):new V([-.09,-.95,.12,-.67][i],5.51,0);
+  const dir=(p.Icarus?.[0]===100?new V(.12,.32,1):new V([.29,.55,.6,.38][i],.11,1)).normalize();
+  let distance=[36,37,36,40][i];
+  if(isIcarus){
+   // Scale each pose card to its actual wingspan, including the closed shield.
+   c.position.copy(dir).multiplyScalar(20).add(look);
+   c.lookAt(look);c.updateMatrixWorld();
+   const u=new V().setFromMatrixColumn(c.matrixWorld,0),v=new V().setFromMatrixColumn(c.matrixWorld,1);
+   distance=1;
+   for(const m of meshes)if(m.visible){
+    const p=m.geometry.attributes.position.array;
+    for(let j=0;j<p.length;j+=15){
+     temp.fromArray(p,j).applyMatrix4(m.matrixWorld).sub(look);
+     distance=Math.max(distance,temp.dot(dir)+6.15*Math.max(Math.abs(temp.dot(u))/c.aspect,Math.abs(temp.dot(v))));
+    }
+   }
+  }
+  c.position.copy(dir).multiplyScalar(distance).add(look);
   c.lookAt(look);renderer.render(scene,c);
   el.firstChild.getContext('2d').drawImage(canvas,0,0);
  });
@@ -672,15 +755,20 @@ function hitAt(e){
  ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
  return ray.intersectObjects(meshes.filter(m=>m.visible),false)[0]
 }
-function magnify(n){zoom=clamp(n,.47,4.2);requestDraw()}
+function magnify(n){zoom=clamp(n,.47,isIcarus?clamp(baseDist*.11,4.2,8):4.2);requestDraw()}
 function pan(dx,dy){
  let k=2*baseDist/zoom*Math.tan(camera.fov*rad/2)/H;
  center.addScaledVector(temp.setFromMatrixColumn(camera.matrixWorld,0),-dx*k);
  center.addScaledVector(temp.setFromMatrixColumn(camera.matrixWorld,1),dy*k);
- center.clamp(new V(-10,-4,-9),new V(10,15,9));requestDraw();
+ if(isIcarus){
+  const range=new V().setScalar(Math.max(8,baseDist*.29));
+  center.clamp(autoTarget.clone().sub(range),autoTarget.clone().add(range));
+ }else center.clamp(new V(-10,-4,-9),new V(10,15,9));
+ requestDraw();
 }
 function setup(){
  initFavorites();
+ initWings();
  let touches=new Map(),down=null,moved=false,lastTap=null;
  canvas.oncontextmenu=e=>e.preventDefault();
  canvas.onpointerdown=e=>{
@@ -758,7 +846,7 @@ function saveImage(){
   renderer.setPixelRatio(1);renderer.setSize(c.width,c.height,false);draw();ctx.drawImage(canvas,0,0);
   c.toBlob(blob=>{
    if(!blob){notice('保存失败，请重试');return}
-   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='GaoGod-'+Date.now()+'.png';link.click();
+   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(isIcarus?'GaoIcarus-':'GaoGod-')+Date.now()+'.png';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),12000);notice('已导出 PNG 图片');
   },'image/png')
  }catch{notice('保存失败，请重试')}
@@ -774,14 +862,19 @@ function init(){
  env();makeFloor();makeCards();drawControls();setup();makeUnits();resize();
  new ResizeObserver(resize).observe(frame);
  const view=new URLSearchParams(location.search).get('view');
- if(view==='robot')stage(0,false,true);
- if(view==='wings'){stage(54.35,false,true);inspect('condor')}
+ if(view==='robot'||(!view&&profile.combined))stage(0,false,true);
+ if(view==='wings'){stage(isIcarus?75:54.35,false,true);inspect(isIcarus?'falcon':'condor')}
+ if(isIcarus&&view==='shield'){
+  active=presets.findIndex(([,p])=>p.Icarus?.[0]===100);
+  pose=structuredClone(presets[active][1]);
+  mode(false,false);
+ }
  $('loading').hidden=true;
  window.isReady=true;
 }
 
 function initFavorites(){
- const KEY='gaogod.pose.v1',lib=$('library'),list=$('savedList'),input=$('poseName');
+ const KEY=profile.id+'.pose.v1',lib=$('library'),list=$('savedList'),input=$('poseName');
  let saved=[],local=true;
  try{
   const store=JSON.parse(localStorage.getItem(KEY)||'[]');
@@ -791,6 +884,10 @@ function initFavorites(){
    for(const key of Object.keys(parts)){
     let a=item.pose[key];
     if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))angles[key]=a.map((deg,i)=>clamp(deg,name(key)[i+1][1],name(key)[i+1][2]));
+   }
+   if(isIcarus && Array.isArray(item.pose.Icarus)){
+    const [shield,eye]=item.pose.Icarus;
+    if([shield,eye].every(Number.isFinite)) angles.Icarus=[clamp(shield,0,100),clamp(eye,0,100),0];
    }
    saved.push({title:item.title.slice(0,22),pose:angles,thumb:item.thumb});
   }
