@@ -8,6 +8,11 @@ export function buildGeometry(info, bin, addLink) {
   if(part.omit){off+=part.byteLength;continue}
   const {key,parent,at,nv,nf}=part;
   const p=read(Int16Array,3*nv),normal=read(Int8Array,3*nv),labels=read(Uint8Array,nv),ao=read(Uint8Array,nv),ind=read(nv>65535?Uint32Array:Uint16Array,nf);
+  // Repaint Gao Elephant without duplicating the geometry in the cache.
+  if(part.finish){
+    let from=0;
+    for(const [end,paint] of part.finish){labels.fill(paint,from,end);from=end}
+  }
   const pos=new Float32Array(nv*3),rgb=new Float32Array(nv*3),coat=new Float32Array(nv*3),emit=new Float32Array(nv*3);
   for(let i=0;i<nv;i++){
    const m=info.mats[(part.palette||0)+labels[i]],j=i*3;

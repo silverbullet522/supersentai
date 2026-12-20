@@ -1,6 +1,18 @@
 // Combine unit-local mesh packets without duplicating the donor models.
 const $=id=>document.getElementById(id);
 export function configure(profile){
+  if(profile.id==='gaokentaurus'){
+    Object.assign(profile,{centaur:true,elephant:true,roster:{
+      giant:['巨大牙吠狮子','狮身与升降背座'],falcon:['猎鹰','头胸、双翼与尾羽'],
+      shark:['鲨鱼','右臂与剑柄插头'],tiger:['白虎','左臂与盾背插头'],elephant:['蓝神象','象鼻剑与象面盾']
+    }});
+    $('kingControls').hidden=$('wingControls').hidden=false;
+    $('kingFace').hidden=$('faceLevel').parentElement.hidden=true;
+    document.querySelector('label[for="sharkSword"]').textContent='象鼻剑延展';
+    $('kingControls').querySelector('h2').textContent='神象剑盾';
+    $('bookFoot').textContent='参考万代 SMP 说明书第 5、6 页。选中巨狮可单独观察腹板、背盖和升降柱。';
+    return;
+  }
   const knight=profile.id==='gaoknight',king=profile.id==='gaoking';
   const hunter=profile.id==='gaohunter',muscle=profile.id==='gaomuscle';
   if(!hunter&&!muscle&&!king&&!knight)return;
@@ -86,6 +98,7 @@ export function configure(profile){
 
 export async function assemble(profile,fetchRig){
   const {id,hunter,hunters,muscle,striker,bears,standard,roster}=profile;
+  if(profile.centaur)return assembleCentaur(fetchRig);
   if(!roster||standard||hunter&&hunters)return fetchRig(id);
   if(profile.knight||profile.elephant)return assembleKnight(profile,fetchRig);
   const source={
@@ -218,6 +231,27 @@ async function assembleKnight({knight,elephant,striker,roster},fetchRig){
       const index=leg||bare?part.ref:kit.refs[name][j++];
       rig.parts.push({...part,ref:map.get(index),palette:base[id]});
     }
+  }
+  return rig;
+}
+
+// A single packet holds the lion, the revised Falcon socket and its tail pivot.
+// Every other part uses the original beast mesh and its Centaurus attachment.
+async function assembleCentaur(fetchRig){
+  const ids=['gaokentaurus','icarus','gaoking','gaoknight'];
+  const [rig,...donors]=await Promise.all(ids.map(fetchRig));
+  const library={};
+  for(const [i,pack] of donors.entries()){
+    library[ids[i+1]]={pack,palette:rig.mats.length};
+    rig.mats.push(...pack.mats);
+  }
+  for(const [key,{source,parts}] of Object.entries(rig.bindings)){
+    const {pack,palette}=library[source],meta=pack.units[key];
+    rig.units[key]={...meta,url:'./assets/'+source+'/'+meta.file};
+    rig.unpackedBytes+=meta.bytes;
+    const group=pack.parts.filter(p=>p.unit===key);
+    if(group.length!==parts.length)throw Error('装配数据版本不匹配 '+key);
+    parts.forEach((p,i)=>rig.parts.push({...group[i],...p,palette:p.finish?0:palette}));
   }
   return rig;
 }

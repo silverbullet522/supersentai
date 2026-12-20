@@ -1,9 +1,12 @@
-# 百兽合体 · 牙吠王、牙吠神、牙吠伊卡洛斯、牙吠肌肉王、牙吠猎人与牙吠骑士
+# 百兽合体 · 牙吠王、牙吠神、牙吠伊卡洛斯、牙吠肌肉王、牙吠猎人、牙吠骑士与牙吠半人马
 
-[牙吠王](https://silverbullet522.github.io/supersentai/?model=gaoking)　·　[牙吠骑士](https://silverbullet522.github.io/supersentai/?model=gaoknight)　·　[牙吠猎人](https://silverbullet522.github.io/supersentai/?model=gaohunter)　·　[牙吠肌肉王](https://silverbullet522.github.io/supersentai/?model=gaomuscle)　·　[牙吠神](https://silverbullet522.github.io/supersentai/?model=gaogod)　·　[牙吠伊卡洛斯](https://silverbullet522.github.io/supersentai/?model=icarus)　·　[伊卡洛斯五兽](https://silverbullet522.github.io/supersentai/?model=icarus&view=beasts)
+[牙吠半人马](https://silverbullet522.github.io/supersentai/?model=gaokentaurus)　·　[牙吠王](https://silverbullet522.github.io/supersentai/?model=gaoking)　·　[牙吠骑士](https://silverbullet522.github.io/supersentai/?model=gaoknight)　·　[牙吠猎人](https://silverbullet522.github.io/supersentai/?model=gaohunter)　·　[牙吠肌肉王](https://silverbullet522.github.io/supersentai/?model=gaomuscle)　·　[牙吠神](https://silverbullet522.github.io/supersentai/?model=gaogod)　·　[牙吠伊卡洛斯](https://silverbullet522.github.io/supersentai/?model=icarus)　·　[伊卡洛斯五兽](https://silverbullet522.github.io/supersentai/?model=icarus&view=beasts)
 
 在顶部切换模型。拖动模型旋转视角，用滚轮或双指缩放。拖动拆合进度可查看中间形态。点选单只神兽可查看转轴和滑轨，也可以在「分步合体」里逐步装配。
 
+- [牙吠半人马](https://silverbullet522.github.io/supersentai/?model=gaokentaurus)由巨大牙吠狮子、猎鹰、鲨鱼、白虎和蓝色神象组成。可以看[五兽集结](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=beasts)，也可以单独把玩[巨大牙吠狮子](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=giant)。在「分步合体」中，先把双臂接到猎鹰肩部，再看第 05 至 10 步的狮背装配。
+- 从下方观察[狮腹机关](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=release)。解锁后，翻开金盖，推起腹板和[升降座](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=lift)，将盖板收入后槽。打开[狮背接口近景](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=socket)，把拆合进度从 14% 拖到 10%，观察猎鹰腰孔沿圆销落到托台。继续拖到 0% 即可装上剑盾。
+- [蓝色神象](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=elephant)的前身折成盾，后身和象鼻组成剑。可在「关节摆姿」中调整狮首、下颌、四足和尾巴，或直接查看[抬身](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=roar)、[翼盾防御](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=shield)和[鞭刃](https://silverbullet522.github.io/supersentai/?model=gaokentaurus&view=whip)。合拢翼盾时，右腕与鲨鱼的背鳍、胸鳍一起转动，让出羽片的活动空间。
 - [牙吠骑士](https://silverbullet522.github.io/supersentai/?model=gaoknight)由红金刚、雄鹰、鲨鱼、白虎、野牛和神象合体。可查看[六兽集结](https://silverbullet522.github.io/supersentai/?model=gaoknight&view=beasts)、[骑士头盔](https://silverbullet522.github.io/supersentai/?model=gaoknight&view=detail)或[卸下剑盾](https://silverbullet522.github.io/supersentai/?model=gaoknight&elephant=off)。
 - 单独查看[神象](https://silverbullet522.github.io/supersentai/?model=gaoknight&view=elephant)，将「独立变形」从 100% 拖到 0%。象头沿调直的象鼻滑出，前腿向耳后翻转成盾。后腿收至腹下，鼻根翻起，后半身成为剑柄。可直接查看[分离的剑盾](https://silverbullet522.github.io/supersentai/?model=gaoknight&view=weapons)。切回全部神兽，合体时鲨吻插入剑柄并扣紧，白虎头旋正后插进盾背。
 - [牙吠王也可以装备神象](https://silverbullet522.github.io/supersentai/?model=gaoking&elephant=on)。选择「神象剑盾」会自动换回鲨虎双臂，野牛腿和犀牛腿都可搭配。在「关节摆姿」里可举剑、格挡或调整[鞭刃](https://silverbullet522.github.io/supersentai/?model=gaoknight&view=whip)。
@@ -15,7 +18,7 @@
 - 牙吠神可以单独查看[神鹰翻翼](https://silverbullet522.github.io/supersentai/?view=wings)和头冠回转等机构。
 - 牙吠伊卡洛斯由猎鹰、长颈鹿、鹿、犀牛和犰狳组成。可用[头胸特写](https://silverbullet522.github.io/supersentai/?model=icarus&view=detail)近看头盔、鹰首与足甲的折叠。打开「关节摆姿」，可拖动「翼盾合拢」[将双翼翻至胸前](https://silverbullet522.github.io/supersentai/?model=icarus&view=shield)，或在展翼时将蓝色圆瞳切换为金色竖瞳。
 
-各模型和换装组合的自定义姿势分别保存在当前浏览器，也可保存当前视角的图片。模型和 Three.js 随站点一起发布。首次联网载入并完成缓存后，六台模型和换装组合都可以离线使用。浏览器支持安装时，可通过工具栏或浏览器菜单将应用添加到设备。
+各模型和换装组合的自定义姿势分别保存在当前浏览器，也可保存当前视角的图片。模型和 Three.js 随站点一起发布。首次联网载入并完成缓存后，七台模型和换装组合都可以离线使用。浏览器支持安装时，可通过工具栏或浏览器菜单将应用添加到设备。
 
 ## 本地运行
 
@@ -38,6 +41,7 @@ GitHub Pages 从 `main` 分支的 `/docs` 发布，无需安装依赖或执行�
 
 ## 参考与许可
 
+- [万代 SMP 巨大牙吠狮子与神象](https://p-bandai.jp/item/item-1000253321/)、[合体说明书第 5、6 页](https://www.bandai.co.jp/candy/pdf/guide2022/1000172182.pdf#page=5)、[开发团队试装](https://bandaicandy.hateblo.jp/entry/20220422_smp)、[翼盾与关节展示](https://bandaicandy.hateblo.jp/entry/20220317_smp2)及[变形实拍](https://herodaisuki.livedoor.blog/archives/88784536.html)。
 - [万代 SMP 牙吠骑士](https://p-bandai.jp/item/item-1000255870/)、[万代组装说明书第 11–12 页](https://www.bandai.co.jp/candy/pdf/guide2022/1000162717.pdf#page=12)、[开发团队试装](https://bandaicandy.hateblo.jp/entry/20211022_smp)、[神象拆合实拍](https://herodaisuki.livedoor.blog/archives/86424519.html)及 [HeroFigure 图集](https://herofigure.net/blog-entry-7311.html)。
 - [万代 SMP 牙吠猎人](https://p-bandai.jp/item/item-1000164396/)、[官方产品资料](https://www.bandai.co.jp/catalog/item.php?jan_cd=4549660627968000)、[万代开发团队拆合与换装实拍](https://bandaicandy.hateblo.jp/entry/20220121_smp)、[HeroFigure 评测](https://herofigure.net/blog-entry-7270.html)及[ハニワの玩具部屋 三兽实拍](https://herodaisuki.livedoor.blog/archives/86429448.html)。
 
@@ -46,6 +50,6 @@ GitHub Pages 从 `main` 分支的 `/docs` 发布，无需安装依赖或执行�
 - [万代 SMP 牙吠神](https://www.bandai.co.jp/candy/products/2027/1000253322.html) 和 [组装说明书](https://www.bandai.co.jp/candy/pdf/guide2022/1000174576.pdf)。
 - [万代 SMP 牙吠伊卡洛斯](https://www.bandai.co.jp/candy/products/2027/1000253319.html)、[组装说明书](https://www.bandai.co.jp/candy/pdf/guide2022/4549660737704000.pdf#page=12)、[HeroFigure 实物图集](https://herofigure.net/blog-entry-8485.html)、[のどかな日常 头盔和胸甲特写](https://nodokalife.com/smp-gaoicarus)及[ハニワの玩具部屋 变形实拍](https://herodaisuki.livedoor.blog/archives/88730542.html)。
 
-本项目为非官方三维展示模型。为兼顾单体与合体外观，部分关节行程与收纳结构经过调整。牙吠王将两款替换脸做成双面转芯，鲨尾剑可在臂后收纳，兽王战车单独展示。伊卡洛斯的枪罩与翼眼采用连体翻转结构。牙吠猎人的尾刃和月刃是可拆卸配件，拆合时按预设路线转移，在换臂搭配中保留月刃胸饰。实物用替换件表现延长的象鼻剑，模型用伸缩芯和分节转轴连续调节。折叠时内侧甲片和滑轨可能交叠，手动摆姿没有物理限位检测。
+本项目为非官方三维展示模型。为兼顾单体与合体外观，部分关节行程与收纳结构经过调整。牙吠王将两款替换脸做成双面转芯，鲨尾剑可在臂后收纳，兽王战车单独展示。伊卡洛斯的枪罩与翼眼采用连体翻转结构。牙吠猎人的尾刃和月刃是可拆卸配件，拆合时按预设路线转移，在换臂搭配中保留月刃胸饰。实物用替换件表现延长的象鼻剑，模型用伸缩芯和分节转轴连续调节。牙吠半人马采用肩侧卡座收纳鲨尾剑，并将猎鹰尾羽向上折起，避开狮背。折叠时内侧甲片和滑轨可能交叠，手动摆姿没有物理限位检测。
 
 Three.js 使用 [MIT 许可证](docs/vendor/LICENSE.txt)。相关角色名称和品牌归原权利人所有。

@@ -63,6 +63,8 @@ h2 svg{color:var(--orange);width:18px;height:18px;stroke-width:2}
 #tabs button{border-radius:0;flex:1;font-size:14px;color:var(--quiet);height:38px;border-bottom:2px solid transparent}
 #tabs button.on{border-color:var(--orange);color:var(--orange);font-weight:600}
 #tabs button:hover{color:#fff;background:none}
+body[data-model="gaokentaurus"] #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2px}
+body[data-model="gaokentaurus"] #tabs button:nth-child(-n+4){box-shadow:0 1px 0 #ffffff14}
 #joints{display:flex;gap:3px;border-radius:7px;background:#0e1013;padding:4px}
 #joints button{flex:1;height:30px;border-radius:5px;font-size:13px;color:#a5abb6}
 #joints button.on{background:#30343c;color:#fff;box-shadow:0 1px 5px #0005;font-weight:600}
@@ -245,18 +247,18 @@ header{gap:8px;padding-inline:20px}
 .accessories :is(.row:not(:first-child),#biteRow .row){margin-top:12px;font-size:13px;color:#cfd3dc}
 .accessories output{font-size:12px;color:var(--orange);font-variant-numeric:tabular-nums}
 .accessories input{margin-top:4px}
-#resetKing{margin-right:0;padding-right:1px}
+#resetKing,#resetWings{margin-right:0;padding-right:1px}
 #equipMoon{margin:0 0 0 auto;min-height:29px;padding-inline:8px;border:1px solid #ff99454d;color:#ffad76;background:#ff88280d}
 #equipMoon:hover,#equipMoon[aria-pressed=true]{background:#ff882821;border-color:#cc7843;color:#ffbc8c}
 #kingControls .row:has(#equipMoon:not([hidden])){gap:4px;flex-wrap:wrap}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .poseJoints{padding-top:16px}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose{padding:7px 10px;justify-content:center}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose span{font-size:12px}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"],[data-model="gaokentaurus"]) .poseJoints{padding-top:16px}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"],[data-model="gaokentaurus"]) .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"],[data-model="gaokentaurus"]) .pose{padding:7px 10px;justify-content:center}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"],[data-model="gaokentaurus"]) .pose span{font-size:12px}
 #carrier{color:#ffac74;border:1px solid #ff99454d;background:#ff88280d;margin-left:auto;margin-right:0}
 #carrier:hover{background:#ff882821;color:white}
-@media(max-width:1480px){#modelNav::before{display:none}}
-@media(max-width:1360px){
+@media(max-width:1680px){#modelNav::before{display:none}}
+@media(max-width:1580px){
   #modelNav a{padding:5px 11px;gap:8px}
   #modelNav span{font-size:14px}
   #modelNav b{font-size:10px}
@@ -267,38 +269,38 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   .accessories{padding:10px 0}
   .accessories :is(.row:not(:first-child),#biteRow .row){margin-top:7px}
   .accessories input{height:22px}
-  body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose{padding:4px 1px}
+  body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"],[data-model="gaokentaurus"]) .pose{padding:4px 1px}
   #modelNav b{display:none}
   #modelNav a{height:36px;padding:5px 10px;gap:6px}
   #modelNav span{letter-spacing:0}
   #modelNav .logo{width:23px;height:22px}
 }
-@media(min-width:801px) and (max-width:1200px){
+@media(min-width:801px) and (max-width:1380px){
   #modelNav a{gap:6px;padding-inline:8px}
   #modelNav span{font-size:13px}
   #snapshot{width:36px;gap:0;padding:0;margin-left:0;font-size:0}
   .tools{gap:3px}
 }
-@media(max-width:1050px){
+@media(max-width:1220px){
   #modelNav b{display:none}
   #modelNav span{letter-spacing:0}
   header{padding-inline:8px;gap:6px}
-  #modelNav{gap:2px;flex:1;max-width:610px}
+  #modelNav{gap:2px;flex:1;max-width:770px}
   #modelNav a{padding:0;gap:2px;flex:1;flex-direction:column;height:min(46px,calc(var(--bar) - 5px));border-radius:7px}
   #modelNav span{font-size:13px}
   #modelNav .logo{width:22px;height:20px}
   .tools{flex:none}
   .tools .divider{display:none}
 }
-@media(min-width:501px) and (max-width:612px), (max-width:430px){
+@media(min-width:561px) and (max-width:690px), (max-width:451px){
   #modelNav a:not([aria-current]) strong i{display:none}
   #modelNav a[aria-current]{padding-inline:5px}
 }
-@media(min-width:501px) and (max-width:556px){
+@media(min-width:561px) and (max-width:610px){
   #modelNav span{font-size:12px}
 }
-/* On phones the six models share a row, leaving the tools at full touch size. */
-@media(max-width:500px){
+/* On phones all models share a row, leaving the tools at full touch size. */
+@media(max-width:560px){
   :root{--bar:86px}
   header{position:relative;display:grid;grid-template-rows:46px 36px;gap:0;padding:2px 6px;justify-content:stretch}
   #modelNav{gap:1px}
@@ -307,6 +309,9 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   #modelNav a[aria-current] b{display:block;position:absolute;left:12px;bottom:14px;pointer-events:none;font-size:11px}
   .tools{justify-self:end}
   .tools button.tool,#snapshot{height:34px;width:34px}
+}
+@media(max-width:370px){
+  #modelNav a[aria-current] b{left:8px;font-size:10px;letter-spacing:.6px}
 }
 @media(max-width:345px){
   #modelNav span{font-size:11px}
@@ -376,4 +381,16 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) .name{width:48px;padding-bottom:27px;text-align:center;align-items:center;font-size:13px}
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) small{display:none}
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) .change{position:absolute;right:6px;top:calc(50% + 1px);width:48px;height:25px}
+}
+/* Give the giant lion's longer name space in the compact five-beast tray. */
+body[data-model="gaokentaurus"] #unitList{--tray:minmax(78px,1.36fr) repeat(4,minmax(0,1fr))}
+body[data-model="gaokentaurus"].inspect #unitList{grid-template-columns:var(--tray)}
+@media(max-width:800px),(max-height:590px){
+  body[data-model="gaokentaurus"] #unitList{grid-template-columns:var(--tray)}
+  body[data-model="gaokentaurus"] .beast small{display:none}
+}
+@media(max-width:950px) and (orientation:landscape) and (max-height:520px){
+  body[data-model="gaokentaurus"]:not(.inspect) #unitList{grid-template-columns:1fr}
+  body[data-model="gaokentaurus"]:not(.inspect) #unitList .beast small{display:block}
+  body[data-model="gaokentaurus"].inspect #unitList .select{padding:0}
 }

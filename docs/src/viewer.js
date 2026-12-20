@@ -1,15 +1,15 @@
 import * as T from '../vendor/three.module.min.js';
 import { buildGeometry } from './geometry.js';
 import { createLinks, solveLinks, ramp } from './rig.js';
-import { manualSteps as gaogodSteps, icarusSteps, kingSteps, combinationSteps } from './steps.js';
+import { manualSteps as gaogodSteps, icarusSteps, kingSteps, centaurSteps, combinationSteps } from './steps.js';
 
 export function mount(info, bin, profile) {
 const isIcarus=profile.id==='icarus';
-const {knight=false,elephant=false,hunter=false,hunters=false,muscle=false,bears=false,count='五'}=profile;
-const isKing=knight||hunter||muscle||profile.id==='gaoking';
+const {centaur=false,knight=false,elephant=false,hunter=false,hunters=false,muscle=false,bears=false,count='五'}=profile;
+const isKing=centaur||knight||hunter||muscle||profile.id==='gaoking';
 const custom=isKing&&!profile.standard;
 const isGod=profile.id==='gaogod';
-const manualSteps=custom?combinationSteps(profile):isKing?kingSteps:isIcarus?icarusSteps:gaogodSteps;
+const manualSteps=centaur?centaurSteps:custom?combinationSteps(profile):isKing?kingSteps:isIcarus?icarusSteps:gaogodSteps;
 const carrierStep=manualSteps.findIndex(([num])=>num==='战车');
 const inCarrier=()=>carrierStep>=0&&modelMode&&pageStep===carrierStep;
 const accessoryKey=isKing?'King':isIcarus?'Icarus':null;
@@ -35,7 +35,15 @@ let noteTime;
 function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(noteTime);noteTime=setTimeout(()=>$('notice').hidden=true,2100)}
 function pressed(el,b){el.setAttribute('aria-pressed',b?'true':'false')}
 function butt(text,fn,p,cls=''){const e=document.createElement('button');e.textContent=text;e.onclick=fn;e.className=cls;p.append(e);return e}
-const presets=elephant ? [
+const presets=centaur ? [
+ ['展翼',{}],
+ ['昂首', {Chassis:[-24,0,0],Waist:[8,-4,0],Head:[12,5,0],LionJaw:[22,0,0],LionHead:[6,0,0],Tail:[16,10,0],
+  'Hip.R':[24,0,0],'Hip.L':[24,0,0],'Front.R':[-17,0,-8],'Front.L':[-8,0,10],'ForeKnee.R':[22,0,0],'ForeKnee.L':[19,0,0],
+  'ForeFoot.R':[16,0,0],'ForeFoot.L':[18,0,0],'Shoulder.R':[-12,4,-10],'Shoulder.L':[6,0,13],King:[0,100,0]}],
+ ['翼盾',{King:[0,100,100]}],
+ ['鞭刃',{Waist:[4,14,0],Head:[-9,7,0],LionHead:[-4,8,0],LionJaw:[11,0,0],Tail:[25,-16,0],
+  'Shoulder.R':[11,-12,-12],'Elbow.R':[16,-3,0],'Roll.R':[7,-11,-6],'Shoulder.L':[3,5,14],King:[100,0,0]}]
+] : elephant ? [
  ['剑盾',{}],
  ['举剑',{'Shoulder.R':[-16,4,-17],'Elbow.R':[-7,0,0],'Roll.R':[8,28,2],'Shoulder.L':[12,3,12],Head:[-4,11,0],Waist:[0,9,0]}],
  ['格挡',{'Shoulder.L':[-14,12,14],'Elbow.L':[6,5,1],'Wrist.L':[6,-4,7],'Shoulder.R':[24,3,-12],'Roll.R':[12,-8,4],Head:[0,-11,0],Waist:[0,-15,0]}],
@@ -71,8 +79,19 @@ const presets=elephant ? [
  ['豹击',{Head:[0,16,0],Waist:[0,-10,0],'Shoulder.R':[-6,15,-7],'Elbow.R':[-13,1,-7],'Shoulder.L':[-52,0,6],'Elbow.L':[-16,-21,1],'Wrist.L':[0,-26,0]}],
  ['展臂',{Head:[0,16,0],Waist:[0,5,0],'Shoulder.R':[-35,-8,-27],'Elbow.R':[-28,-4,-3],'Shoulder.L':[-36,6,27],'Elbow.L':[-20,12,3]}]
 ];
-const groups=[['躯干',['Head','Waist']],['右臂',['Shoulder.R','Elbow.R','Roll.R']],['左臂',['Shoulder.L','Elbow.L','Wrist.L']],['右腿',['Hip.R','Knee.R','Ankle.R']],['左腿',['Hip.L','Knee.L','Ankle.L']]];
+const groups=centaur?[
+ ['躯干',['Head','Waist','Chassis']],['右臂',['Shoulder.R','Elbow.R','Roll.R']],['左臂',['Shoulder.L','Elbow.L','Wrist.L']],
+ ['狮首尾',['LionHead','LionJaw','Tail']],['右前腿',['Front.R','ForeKnee.R','ForeFoot.R']],['左前腿',['Front.L','ForeKnee.L','ForeFoot.L']],
+ ['右后腿',['Hip.R','Knee.R','Ankle.R']],['左后腿',['Hip.L','Knee.L','Ankle.L']]
+]:[['躯干',['Head','Waist']],['右臂',['Shoulder.R','Elbow.R','Roll.R']],['左臂',['Shoulder.L','Elbow.L','Wrist.L']],['右腿',['Hip.R','Knee.R','Ankle.R']],['左腿',['Hip.L','Knee.L','Ankle.L']]];
 const joints={
+ Chassis:['狮身',['昂起',-41,7],['转向',-25,25],['侧倾',-12,12]],
+ LionHead:['狮首',['俯仰',-8,12],['转向',-16,16],['侧倾',-10,10]],
+ LionJaw:['下颚',['开合',-16,31],['偏转',0,0],['侧倾',0,0]],
+ Tail:['狮尾',['扬起',-32,47],['摆尾',-48,48],['翻转',-50,50]],
+ Front:['前肩',['迈步',-42,38],['转向',-17,17],['开合',-21,21]],
+ ForeKnee:['前肘',['屈伸',-12,55],['扭转',-15,15],['侧摆',-10,10]],
+ ForeFoot:['前掌',['俯仰',-40,51],['扭转',-25,25],['侧倾',-18,18]],
  Head:['头部',['俯仰',-16,19],['转头',-52,52],['侧倾',-14,14]],
  Waist:['腰部',['前后倾',-9,11],['转腰',-34,34],['侧倾',-10,10]],
  Shoulder:['肩部',['前后摆',-115,48],['扭转',-60,60],['侧抬',-78,78]],
@@ -141,7 +160,7 @@ function makeFloor(){
   plane.rotation.x=-Math.PI/2;plane.position.set(x,-.015,z);parent.add(plane);return plane;
  }
  shade(0,-.15,12,8,.52,shadows);
- for(let i=0;i<2;i++)shadow.push(shade(0,0,3.5,5.4,.94,shadows));
+ for(let i=0;i<(centaur?4:2);i++)shadow.push(shade(0,0,centaur?2.85:3.5,centaur?3.65:5.4,.94,shadows));
  for(const k of units){const q=unitShadows[k]=shade(0,0,k==='buffalo'?6.5:5.5,k==='buffalo'?7:5,.7,shadows);q.visible=false}
  const path=[],ticks=[];
  function pt(r,a){return [r*Math.cos(a),-.04,r*Math.sin(a)]}
@@ -165,13 +184,13 @@ function applyPose(){
  computeLinks();root.updateMatrixWorld(true);
  let minY=1e3;
  for(const mesh of meshes){
-  if(!mesh.visible||!/^(Ankle|Knee|Roll|Wrist)/.test(mesh.name))continue;
+  if(!mesh.visible||!/^(ForeFoot|Ankle|Knee|Roll|Wrist)/.test(mesh.name))continue;
   const el=mesh.matrixWorld.elements,p=mesh.geometry.attributes.position.array;
   let y=Infinity;for(let i=0;i<p.length;i+=3)y=Math.min(y,p[i]*el[1]+p[i+1]*el[5]+p[i+2]*el[9]+el[13]);
   mesh.userData.foot=y;minY=Math.min(minY,y);
  }
  root.position.y=baseY=-minY;root.updateMatrixWorld(true);
- shadow.forEach((s,i)=>{const k=i?'Ankle.L':'Ankle.R';const m=parts[k];temp.set(0,-.75,.42).applyMatrix4(m.matrixWorld);s.position.set(temp.x,-.01,temp.z);s.material.opacity=.94*clamp(1-(Math.min(...m.children.filter(o=>o.visible).map(o=>o.userData.foot))+baseY)/1.4,0,1)});
+ shadow.forEach((s,i)=>{const k=['Ankle.R','Ankle.L','ForeFoot.R','ForeFoot.L'][i];const m=parts[k];temp.set(0,i<2?-.75:-1.5,i<2?.42:1.22).applyMatrix4(m.matrixWorld);s.position.set(temp.x,-.01,temp.z);s.material.opacity=.94*clamp(1-(Math.min(...m.children.filter(o=>o.visible).map(o=>o.userData.foot))+baseY)/1.4,0,1)});
  drawLayout()
 }
 function updateCamera(){
@@ -255,11 +274,11 @@ function mountSocket(tr,target,m){
 }
 function computeLinks(){
  const lift=isGod?liftNeck():0;
- const [first,second]=!modelMode&&accessoryKey&&pose[accessoryKey]||[0,0];
+ const [first,second,wing=0]=!modelMode&&accessoryKey&&pose[accessoryKey]||[0,0];
  solveLinks(spans,modelMode?getAmount:()=>0,railAssist,first/100,second/100,inCarrier()?1:0,
   !modelMode&&hunter?(pose.King?.[3]||0)/100:0,!modelMode&&hunter?(pose.King?.[4]||0)/100:0,
   !modelMode&&hunter?mountSocket:null,
-  !modelMode&&hunter?Math.max((pose.King?.[5]||0)/100,hunters?ramp(first,0,40):0):0);
+  !modelMode&&hunter?Math.max((pose.King?.[5]||0)/100,hunters?ramp(first,0,40):0):0,centaur?wing/100:first/100);
  for(const mesh of meshes){
   const tr=mesh.userData.axis;
   mesh.visible=tr.name==='肌肉锚'?(!modelMode&&!first&&pose.King?.[2]===100):(!modelMode||!solo||solo===tr.unit);
@@ -393,7 +412,13 @@ function drawLayout(){
    }
   }
  }
- shadow.forEach(s=>{s.visible=!modelMode||!solo;if(modelMode)s.material.opacity=.94*contact});
+ shadow.forEach((s,i)=>{
+  s.visible=!modelMode||!solo;
+  if(modelMode){
+   s.material.opacity=.94*(centaur?1-ramp(progress,64,75):contact);
+   if(centaur)s.position.set((i%2?1:-1)*(i<2?1.74:2.55),-.012,i<2?-3.56:1.32);
+  }
+ });
  floor.scale.setScalar(modelMode&&progress>75?1+(.4*(progress-75)/25):1);
  if(solo&&modelMode){
   let b=visibleBounds(),s=unitShadows[solo],bc=b.getCenter(new V()),size=b.getSize(new V());
@@ -408,7 +433,7 @@ function visibleBounds(unit){
  return box
 }
 // Track the bird's hinge as it folds, and the waist when posing the assembled body.
-const detailUnit=knight?'kong':hunter?'gator':muscle?'gorilla':isKing?'eagle':'falcon';
+const detailUnit=centaur?'falcon':knight?'kong':hunter?'gator':muscle?'gorilla':isKing?'eagle':'falcon';
 const detailPivot=isKing?spans.find(tr=>tr.unit===detailUnit&&tr.parent<0):
  isIcarus?spans.find(tr=>tr.name==='鹰颈抬起'):null;
 function detailFit(){
@@ -437,6 +462,15 @@ function detailFit(){
  autoTarget.copy(center);autoDistance=baseDist;updateCamera();
 }
 function manualFit(){
+ if(centaur&&$('view').selectedIndex>=8&&(!solo||solo==='giant')){
+  const joint=spans.find(t=>t.unit==='giant'&&t.parent<0);
+  const underside=$('view').selectedIndex===9;
+  center.set(0,underside?-1.32:2.235,0).applyMatrix4(joint.m);
+  center.sub(ctrlPoints.Chassis).applyMatrix4(parts.Chassis.matrixWorld);
+  zoom=1;camera.aspect=W/H;
+  baseDist=Math.max(underside?4.35:5.8,(underside?4.65:5.72)/camera.aspect)/(2*Math.tan(camera.fov*rad*.5));
+  autoTarget.copy(center);autoDistance=baseDist;updateCamera();return;
+ }
  if(detailPivot && $('view').selectedIndex===7 && (!solo||solo===detailUnit))return detailFit();
  let b=visibleBounds();b.getCenter(center);zoom=1;camera.aspect=W/H;updateCamera();
  const A=1/Math.tan(camera.fov*rad/2),u=new V().setFromMatrixColumn(camera.matrixWorld,0),v=new V().setFromMatrixColumn(camera.matrixWorld,1),w=new V().setFromMatrixColumn(camera.matrixWorld,2);
@@ -465,7 +499,7 @@ function syncInfo(){updatePrecision();axisUI();
  for(const [key,status] of [['transform',modelMode],['articulate',!modelMode]]){
   $(key).classList.toggle('on',status);pressed($(key),status)
  }
- const fitting=elephant&&progress>0&&progress<35
+ const fitting=centaur&&progress>=10&&progress<35?(progress<=22?'上半身对接':'双臂接合'):elephant&&progress>0&&progress<35
    ? progress<=2?'侧扣锁合':progress<=10?'剑盾插接':progress<=22?'抬肘转腕':'剑盾对位'
    : '';
  const state=fitting?fitting:progress===100?count+'兽集结':progress===0?profile.title:progress===35?'模块分离':progress===75?count+'兽展开':
@@ -489,6 +523,7 @@ function syncInfo(){updatePrecision();axisUI();
   $('moduleDial').value=n;$('moduleDial').style.cssText='--l:0%;--r:'+n+'%';$('foldLabel').textContent=Number(n.toFixed(1))+'%';
  }
  $('allUnits').disabled=!solo;
+ if(centaur)for(const i of [8,9])$('view').options[i].disabled=!!solo&&solo!=='giant';
  if(detailPivot)$('view').options[7].disabled=!!solo&&solo!==detailUnit;
  $('doAction').innerHTML=icon('stack')+(progress>0?count+'兽合体':'拆分为'+count+'兽');
  $('foldTips').textContent=solo?'选择转轴或滑轨，拖动滑杆微调':'点选神兽查看转轴，拖动进度条拆合';
@@ -499,11 +534,11 @@ function refresh(reframe=true){
  syncInfo();if(reframe)fitModel();requestDraw();
 }
 function hero(force=false){
- const soloViews={kong:[19,11],elephant:[43,16],gator:[43,29],hammer:[33,26],wolf:[32,13],gorilla:[5,8],polar:[5,12],bear:[5,12],lion:[24,9],eagle:[19,10],tiger:[23,8],bison:[19,12],leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4],
+ const soloViews={giant:[38,11],kong:[19,11],elephant:[43,16],gator:[43,29],hammer:[33,26],wolf:[32,13],gorilla:[5,8],polar:[5,12],bear:[5,12],lion:[24,9],eagle:[19,10],tiger:[23,8],bison:[19,12],leon:[15,7],condor:[14,11],buffalo:[12,4],shark:[6,21],jaguar:[14,4],
                   falcon:[12,13],giraffe:[27,6],deer:[26,7],rhino:[28,13],armadillo:[25,11]};
  if(!modelMode){
   const fold=ramp(pose.Icarus?.[0]||0,62,100);
-  views[0]=elephant?[active===3?31:0,3]:hunter?[(pose.King?.[3]||0)>50?44:hunters&&(pose.King?.[0]||0)>50?51:0,3]:isKing?[0,0]:isIcarus?[13-7*fold,6+12*fold]:[19,5];
+  views[0]=centaur?[(pose.King?.[2]||0)>80?42:active===3?33:38,10]:elephant?[active===3?31:0,3]:hunter?[(pose.King?.[3]||0)>50?44:hunters&&(pose.King?.[0]||0)>50?51:0,3]:isKing?[0,0]:isIcarus?[13-7*fold,6+12*fold]:[19,5];
  }
  else if(solo==='elephant'){
   const f=ramp(getAmount(solo),36,60);
@@ -511,6 +546,7 @@ function hero(force=false){
  }
  else if(solo) views[0]=soloViews[solo];
  else if(inCarrier()) views[0]=[38,18];
+ else if(centaur)views[0]=[38-19*ramp(progress,0,35),9+7*ramp(progress,0,35)+5*ramp(progress,75,100)];
  else if(elephant)views[0]=[14*ramp(progress,0,35),2+8*ramp(progress,0,35)+9*ramp(progress,75,100)];
  else if(hunter)views[0]=[23*ramp(progress,0,65),2+27*ramp(progress,40,83)];
  else if(isKing) views[0]=[14*ramp(progress,0,35),4*ramp(progress,0,35)+11*ramp(progress,75,100)];
@@ -572,7 +608,7 @@ function makeUnits(){precisionControls();initAxes();
   butt('折叠',()=>{clearAxis();foldUnit(k,getAmount(k)>=55?35:75)},row,'change');
   for(let mesh of meshes)mesh.visible=mesh.userData.unit===k&&mesh.userData.axis.name!=='肌肉锚';
   const b=visibleBounds(),bc=b.getCenter(new V());
-  const dir=new V(k==='elephant'?.96:k==='shark'?.15:.41,k==='shark'?.46:.32,1).normalize();
+  const dir=new V(k==='giant'?.92:k==='elephant'?.96:k==='shark'?.15:.41,k==='shark'?.46:.32,1).normalize();
   cam.position.copy(bc).addScaledVector(dir,10);cam.lookAt(bc);cam.updateMatrixWorld();
   const u=new V().setFromMatrixColumn(cam.matrixWorld,0),v=new V().setFromMatrixColumn(cam.matrixWorld,1);
   let d=1;for(const m of meshes)if(m.visible){
@@ -782,12 +818,17 @@ function syncAccessories(){
    $('equipMoon').setAttribute('aria-pressed',String(!!moon||!!bite));
    $('equipMoon').textContent=moon||bite?'月刃合胸':'月刃交给银狼';
   }
-  write('kingFace','faceLevel',second,hunter?(second===0?'邪恶':second===100?'正义':'翻转'):second===0?'人脸':second===100?'兽脸':'人脸 → 兽脸');
+  if(centaur){
+   const wing=pose.King?.[2]||0;
+   write('wingShield','shieldLevel',wing,wing===0?'展翼':wing===100?'翼盾':'合拢');
+   write('wingEye','eyeLevel',second,second===0?'蓝瞳':second===100?'金瞳':'切换');
+   $('resetWings').disabled=!(second||wing);
+  }else write('kingFace','faceLevel',second,hunter?(second===0?'邪恶':second===100?'正义':'翻转'):second===0?'人脸':second===100?'兽脸':'人脸 → 兽脸');
  }else{
   write('wingShield','shieldLevel',first,first===0?'展翼':first===100?'翼盾':'收拢');
   write('wingEye','eyeLevel',second,second===0?'蓝瞳':second===100?'金瞳':'蓝瞳 → 金瞳');
  }
- $(isKing?'resetKing':'resetWings').disabled=!pose[accessoryKey]?.some(Boolean);
+ $(isKing?'resetKing':'resetWings').disabled=centaur?!first:!pose[accessoryKey]?.some(Boolean);
 }
 function initAccessories(){
  if(!accessoryKey)return;
@@ -809,7 +850,7 @@ function initAccessories(){
   if(!data[4])data[3]=0;
   edited();fitModel();
  };
- const sliders=hunter?['sharkSword','kingFace',null,'gatorBite']:isKing?['sharkSword','kingFace']:['wingShield','wingEye'];
+ const sliders=centaur?['sharkSword','wingEye','wingShield']:hunter?['sharkSword','kingFace',null,'gatorBite']:isKing?['sharkSword','kingFace']:['wingShield','wingEye'];
  for(const [axis,id] of sliders.entries()){
   if(!id)continue;
   const input=$(id);
@@ -821,9 +862,17 @@ function initAccessories(){
    if(hunter&&hunters&&axis===0)pose.King[5]=0;
    if(bears&&axis===0&&+input.value)pose.King[2]=0;
    edited();
-   if((axis===0||axis===3) && zoom===1 && $('view').selectedIndex!==6)fitModel();
+   if((axis===0||axis===3||centaur&&axis===2) && zoom===1 && $('view').selectedIndex!==6)fitModel();
   };
   input.onchange=input.onblur=()=>{editing=false};
+ }
+ if(centaur){
+  $('resetKing').disabled=!pose.King?.[0];
+  for(const [id,i] of [['resetWings',0],['resetKing',1]])$(id).onclick=()=>{
+   remember();const [s=0,e=0,w=0]=pose.King||[];
+   pose.King=i?[0,e,w]:[s,0,0];edited();fitModel()
+  };
+  return;
  }
  $(isKing?'resetKing':'resetWings').onclick=()=>{
   remember();delete pose[accessoryKey];edited();fitModel()
@@ -833,10 +882,11 @@ function drawControls(){
  mark();$('tabs').replaceChildren();$('joints').replaceChildren();$('sliders').replaceChildren();
  groups.forEach(([label,keys],i)=>{const el=butt(label,()=>choose(keys[0]),$('tabs'),i===tab?'on':'');pressed(el,i===tab)});
  groups[tab][1].forEach(k=>{const el=butt(name(k)[0],()=>choose(k),$('joints'),selected===k?'on':'');pressed(el,selected===k)});
- $('mirror').disabled=tab===0;
+ $('mirror').disabled=!opposite(selected);
  const meta=name(selected);
  for(let i=0;i<3;i++){
   let [label,min,max]=meta[i+1];
+  if(min===max)continue;
   let e=document.createElement('div');e.className='axis';
   e.innerHTML='<div class="row"><label for="bar'+i+'">'+label+'</label><div class="readout"><input type="number" inputmode="numeric" aria-label="'+label+'角度"><i>°</i></div></div><input type="range" id="bar'+i+'">';
   const bar=e.querySelector('[type=range]'),num=e.querySelector('[type=number]');bar.min=num.min=min;bar.max=num.max=max;
@@ -851,7 +901,7 @@ function drawControls(){
  updateSliders()
 }
 function makeCards(){
- const width=isIcarus?396:264;
+ const width=centaur?348:isIcarus?396:264;
  const c=new T.PerspectiveCamera(20,width/264,.1,200);
  renderer.setPixelRatio(1);renderer.setSize(width,264,false);
  floor.visible=shadows.visible=false;
@@ -991,7 +1041,7 @@ function saveImage(){
   renderer.setPixelRatio(1);renderer.setSize(c.width,c.height,false);draw();ctx.drawImage(canvas,0,0);
   c.toBlob(blob=>{
    if(!blob){notice('保存失败，请重试');return}
-   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(knight?'GaoKnight-':hunter?'GaoHunter-':muscle?'GaoMuscle-':isKing?'GaoKing-':isIcarus?'GaoIcarus-':'GaoGod-')+Date.now()+'.png';link.click();
+   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(centaur?'GaoKentaurus-':knight?'GaoKnight-':hunter?'GaoHunter-':muscle?'GaoMuscle-':isKing?'GaoKing-':isIcarus?'GaoIcarus-':'GaoGod-')+Date.now()+'.png';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),12000);notice('已导出 PNG 图片');
   },'image/png')
  }catch{notice('保存失败，请重试')}
@@ -1001,6 +1051,10 @@ function init(){
  if(detailPivot){
   $('view').add(new Option('头胸特写','detail'));
   views[7]=[14,6];
+  if(centaur){
+   $('view').add(new Option('狮背接口','socket'));views[8]=[73,19];
+   $('view').add(new Option('狮腹机关','release'));views[9]=[32,-63];
+  }
  }
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=isKing ? .78 : .95;
@@ -1014,6 +1068,12 @@ function init(){
  if(view==='robot'||(!view&&profile.combined))stage(0,false,true);
  if(detailPivot&&view==='detail'){stage(0,false,true);setView(7)}
  if(view&&units.includes(view)){stage(75,false,true);inspect(view)}
+ if(centaur&&view==='socket'){stage(14,false,true);setView(8)}
+ if(centaur&&view==='release'){stage(54,false,true);inspect('giant');setView(9)}
+ if(centaur&&view==='lift'){stage(51,false,true);inspect('giant');setView(8)}
+ if(centaur&&['roar','shield'].includes(view)){
+  active=view==='roar'?1:2;pose=structuredClone(presets[active][1]);mode(false,false);
+ }
  if(elephant&&view==='weapons'){stage(35,false,true);inspect('elephant')}
  if(elephant&&['guard','whip','blade'].includes(view)){
   active=view==='whip'?3:view==='guard'?2:1;
@@ -1055,7 +1115,7 @@ function initFavorites(){
    }
    if(accessoryKey&&Array.isArray(item.pose[accessoryKey])){
     const [first,second]=item.pose[accessoryKey];
-    if([first,second].every(Number.isFinite))angles[accessoryKey]=[clamp(first,0,100),clamp(second,0,100),bears&&item.pose[accessoryKey][2]===100?100:0,...(hunter?[3,4,5].map(i=>clamp(+item.pose[accessoryKey][i]||0,0,100)):[])];
+    if([first,second].every(Number.isFinite))angles[accessoryKey]=[clamp(first,0,100),clamp(second,0,100),centaur?clamp(+item.pose.King[2]||0,0,100):bears&&item.pose[accessoryKey][2]===100?100:0,...(hunter?[3,4,5].map(i=>clamp(+item.pose[accessoryKey][i]||0,0,100)):[])];
    }
    saved.push({title:item.title.slice(0,22),pose:angles,thumb:item.thumb});
   }

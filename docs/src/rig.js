@@ -23,7 +23,7 @@ export function createLinks(links) {
 }
 
 // Module movement, hinge travel and final seating share one continuous timeline.
-export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, vehicleBlend=0,bite=0,moon=0,mount=null,park=0) {
+export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, vehicleBlend=0,bite=0,moon=0,mount=null,park=0,plumes=shield) {
  for(const tr of spans){
   const t=getAmount(tr.unit);
   const {m,at,q,span}=tr;
@@ -38,6 +38,7 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, veh
   if(tr.parent<0){
    const [A,B,C,D]=tr.steps,b=ramp(t,35,75),f=ramp(t,75,100);
    at.copy(A).lerp(B,v).lerp(C,b).lerp(D,f).addScaledVector(tr.arc,4*f*(1-f));
+   if(tr.coupledLift)at.y+=tr.coupledLift*(ramp(t,10,22)-v)*(1-b);
    if(tr.lift)at.y+=tr.lift*Math.sin(Math.PI*T.MathUtils.clamp((t-35)/40,0,1));
    if(tr.unit==='buffalo')at.y+=2.82*Math.max(0,1-((t-53)/18)**2)**2;
    const a=tr.q0,c=tr.q1,h=tr.qspan?ramp(t,...tr.qspan):b;
@@ -62,7 +63,7 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, veh
    if(tr.park)angle+=tr.park*Math.PI/180*park;
    if(tr.bite&&!tr.pull)angle+=tr.bite*Math.PI/180*ramp(bite,0,1);
    if (tr.deck) angle+=vehicleBlend*tr.deck;
-   if (tr.ward) angle+=accessory(tr.ward,shield);
+   if (tr.ward) angle+=accessory(tr.ward,tr.plume?plumes:shield);
    if (tr.gaze) angle+=accessory(tr.gaze,gaze);
    q.setFromAxisAngle(tr.dir,angle);
    m.makeRotationFromQuaternion(q).setPosition(at).premultiply(spans[tr.parent].m);
