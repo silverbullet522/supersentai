@@ -1,11 +1,11 @@
 // Keep the viewer and all model packs together across updates.
 const prefix = 'supersentai:' + self.registration.scope + ':';
-const version = 'gaomuscle-1';
+const version = 'gaohunter-1';
 const cacheName = prefix + version;
 const files = [
   './index.html', './app.css', './manifest.webmanifest',
   './src/main.js', './src/assembly.js', './src/viewer.js', './src/geometry.js', './src/rig.js', './src/steps.js',
-  './vendor/three.module.min.js', './assets/rig.json', './assets/icarus/rig.json', './assets/gaoking/rig.json', './assets/gaomuscle/rig.json',
+  './vendor/three.module.min.js', './assets/rig.json', './assets/icarus/rig.json', './assets/gaoking/rig.json', './assets/gaomuscle/rig.json','./assets/gaohunter/rig.json',
   './icons/emblem.svg', './icons/icon-192.png', './icons/icon-512.png'
 ];
 
@@ -13,7 +13,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll(files.map(file => new Request(file, { cache: 'no-cache' })));
-    for (const base of ['./assets/', './assets/icarus/', './assets/gaoking/', './assets/gaomuscle/']) {
+    for (const base of ['./assets/', './assets/icarus/', './assets/gaoking/', './assets/gaomuscle/','./assets/gaohunter/']) {
       const rig = await (await cache.match(base + 'rig.json')).json();
       await Promise.all(Object.entries(rig.units).map(async ([name, unit]) => {
         const url = base + unit.file;
@@ -42,7 +42,7 @@ self.addEventListener('activate', event => {
       for (const tab of tabs) {
         const url = new URL(tab.url);
         if (tab.url.startsWith(self.registration.scope) &&
-            (['gaoking','gaomuscle'].includes(url.searchParams.get('model')) || (url.searchParams.get('model') === 'icarus'
+            (['gaoking','gaomuscle','gaohunter'].includes(url.searchParams.get('model')) || (url.searchParams.get('model') === 'icarus'
             && (original || url.searchParams.get('view') === 'detail')))) {
           tab.navigate(tab.url).catch(() => {});
         }

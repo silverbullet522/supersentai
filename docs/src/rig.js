@@ -23,7 +23,7 @@ export function createLinks(links) {
 }
 
 // Module movement, hinge travel and final seating share one continuous timeline.
-export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, vehicleBlend=0) {
+export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, vehicleBlend=0,bite=0,moon=0,mount=null,park=0) {
  for(const tr of spans){
   const t=getAmount(tr.unit);
   const {m,at,q,span}=tr;
@@ -49,17 +49,37 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, veh
    m.makeRotationFromQuaternion(q).setPosition(at)
   }else{
    if(tr.name==='牛首接合')v=ramp(t,14,20)-ramp(t,30,35);
+   const release=Math.max(moon,bite*4,t/25);
+   if(tr.shaft)v=Math.max(v,1-ramp(release,0,.35));
+   if(tr.pull)v=Math.max(v,ramp(bite,0,1));
    tr.amount=v;
    at.copy(tr.origin).addScaledVector(tr.rail,v);
    if(railAssist&&(tr.name.endsWith('翼外展')||tr.name.endsWith('翼伸出内轴')))at.x+=Math.sign(tr.rail.x)*railAssist;
 
    // Additional pose controls use the same pivots as the folding carrier.
-   let angle=tr.theta*v;
+   let angle=tr.theta*tr.amount;
+   if(tr.park)angle+=tr.park*Math.PI/180*park;
+   if(tr.bite&&!tr.pull)angle+=tr.bite*Math.PI/180*ramp(bite,0,1);
    if (tr.deck) angle+=vehicleBlend*tr.deck;
    if (tr.ward) angle+=accessory(tr.ward,shield);
    if (tr.gaze) angle+=accessory(tr.gaze,gaze);
    q.setFromAxisAngle(tr.dir,angle);
-   m.makeRotationFromQuaternion(q).setPosition(at).premultiply(spans[tr.parent].m)
+   m.makeRotationFromQuaternion(q).setPosition(at).premultiply(spans[tr.parent].m);
+   if(tr.docks){
+    for(const [target,xyz,xyzw,channel,a,b,back] of tr.docks){
+     const amount=channel==='draw'?shield:channel==='grip'?Math.max(shield,t/25):release;
+     const phase=ramp(amount*100,a,b), mix=back?1-phase:phase;
+     if(!mix)continue;
+     const end=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().fromArray(xyzw)).setPosition(...xyz);
+     if(mount)mount(tr,target,end);
+     if(mix===1)m.copy(end);
+     else{
+      const p=new V().setFromMatrixPosition(m).lerp(new V().setFromMatrixPosition(end),mix);
+      const r=new T.Quaternion().setFromRotationMatrix(m).slerp(new T.Quaternion().setFromRotationMatrix(end),mix);
+      m.makeRotationFromQuaternion(r).setPosition(p);
+     }
+    }
+   }
   }
  }
 }

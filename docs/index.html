@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
-<title>牙吠神、牙吠伊卡洛斯、牙吠王与牙吠肌肉王 · 百兽合体</title>
+<title>牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王与牙吠猎人 · 百兽合体</title>
 <meta name="theme-color" content="#111317">
-<meta name="description" content="转动、拆合和摆放牙吠神、牙吠伊卡洛斯、牙吠王与牙吠肌肉王的交互式 3D 模型，查看神兽变形过程，试换双臂和腿部。">
+<meta name="description" content="转动、拆合和摆放牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王与牙吠猎人的交互式 3D 模型，查看神兽变形过程，试换双臂和腿部。">
 <link rel="icon" href="./icons/emblem.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -34,6 +34,13 @@
 <path fill-rule="evenodd" d="M8 21 11 18 23 19V41L12 36ZM13 22 15 32 19 34V23ZM40 21 37 18 25 19V41L36 36ZM35 22 33 32 29 34V23Z"/>
 </svg>
 <span><strong><i>牙吠</i>肌肉王</strong><b>GAO MUSCLE</b></span></a>
+<a href="?model=gaohunter" data-model="gaohunter" aria-label="牙吠猎人">
+<svg class="logo" viewBox="0 0 48 41" aria-hidden="true">
+<path d="M24 0 27 10 24 15 21 10ZM10 3 18 11 22 17 14 14ZM38 3 30 11 26 17 34 14ZM14 17 21 20 24 18 27 20 34 17 32 23 28 25 24 22 20 25 16 23Z"/>
+<path fill-rule="evenodd" d="M0 17Q24 39 48 17 40 35 24 36 8 35 0 17ZM18 31a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0ZM26.4 31a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0Z"/>
+<path d="M17 37 24 39 31 37 24 41Z"/>
+</svg>
+<span><strong><i>牙吠</i>猎人</strong><b>GAO HUNTER</b></span></a>
 </nav>
 <div class="tools">
 <button id="install" class="tool" hidden title="安装应用" aria-label="安装应用">
@@ -85,8 +92,9 @@
     <span id="armLabel">双臂</span>
     <button data-arms="originals" aria-pressed="false" title="牙吠王的鲨鱼与白虎">鲨鱼＋白虎</button>
     <button data-arms="bears" aria-pressed="false" title="牙吠肌肉王的北极熊与黑熊">北极熊＋黑熊</button>
+    <button data-arms="hunters" aria-pressed="false" title="牙吠猎人的锤头鲨与银狼">锤头鲨＋银狼</button>
   </div>
-  <div class="pair" role="group" aria-labelledby="legLabel">
+  <div class="pair" id="legRow" role="group" aria-labelledby="legLabel">
     <span id="legLabel">腿部</span>
     <button data-legs="bison" aria-pressed="false" title="牙吠王的野牛">野牛</button>
     <button data-legs="rhino" aria-pressed="false" title="牙吠伊卡洛斯的犀牛与犰狳">犀牛＋犰狳</button>
@@ -133,11 +141,15 @@
 
 <section><div class="row"><h2 data-icon="stack">姿势预设</h2><button class="small" id="resetAll" data-icon="reset">全部复位</button></div><div id="poses"></div></section>
 <section id="kingControls" class="accessories" hidden>
-<div class="row"><h2 data-icon="sliders">武器与面甲</h2><button class="small" id="resetKing" data-icon="reset">复位</button></div>
+<div class="row"><h2 data-icon="sliders">武器与面甲</h2><button class="small" id="equipMoon" aria-pressed="false" hidden>将月刃交给狼</button><button class="small" id="resetKing" data-icon="reset">复位</button></div>
 <div class="row"><label for="sharkSword">鲨尾剑</label><output id="swordLevel" for="sharkSword"></output></div>
 <input id="sharkSword" type="range" min="0" max="100" step="1" value="0">
 <div class="row"><label for="kingFace">面甲切换</label><output id="faceLevel" for="kingFace"></output></div>
 <input id="kingFace" type="range" min="0" max="100" step="1" value="0">
+<div id="biteRow" hidden>
+<div class="row"><label for="gatorBite">巨鳄开颚</label><output id="biteLevel" for="gatorBite"></output></div>
+<input id="gatorBite" type="range" min="0" max="100" step="1" value="0">
+</div>
 </section>
 <section id="wingControls" class="accessories" hidden>
 <div class="row"><h2 data-icon="sliders">猎鹰双翼</h2><button class="small" id="resetWings" data-icon="reset">复位双翼</button></div>
