@@ -1,34 +1,39 @@
 // Combine unit-local mesh packets without duplicating the donor models.
 const $=id=>document.getElementById(id);
 export function configure(profile){
+  const knight=profile.id==='gaoknight',king=profile.id==='gaoking';
   const hunter=profile.id==='gaohunter',muscle=profile.id==='gaomuscle';
-  if(!hunter&&!muscle&&profile.id!=='gaoking')return;
+  if(!hunter&&!muscle&&!king&&!knight)return;
   const url=new URL(location.href), stockArms=hunter?'hunters':muscle?'bears':'originals',stockLegs=hunter?'gator':muscle?'rhino':'bison';
   const option=(k,list,fallback)=>list.includes(url.searchParams.get(k))?url.searchParams.get(k):fallback;
-  const arms=option('arms',['bears','originals','hunters'],stockArms);
-  const legs=hunter?'gator':option('legs',['rhino','bison'],stockLegs);
-  const hunters=arms==='hunters',bears=arms==='bears',striker=legs==='rhino',base=arms===stockArms&&legs===stockLegs;
-  const combo=hunter?'牙吠猎人'+(bears?' · 双熊拳':hunters?'':' · 鲨虎双臂'):muscle
+  const elephant=(king||knight)&&option('elephant',['on','off'],knight?'on':'off')==='on';
+  const arms=knight||elephant?'originals':option('arms',['bears','originals','hunters'],stockArms);
+  const legs=knight?'bison':hunter?'gator':option('legs',['rhino','bison'],stockLegs);
+  const hunters=arms==='hunters',bears=arms==='bears',striker=legs==='rhino',base=arms===stockArms&&legs===stockLegs&&elephant===knight;
+  const combo=knight?'牙吠骑士'+(elephant?'':' · 五兽'):hunter?'牙吠猎人'+(bears?' · 双熊拳':hunters?'':' · 鲨虎双臂'):muscle
     ? '牙吠肌肉王'+(striker?' · 强袭型':'')+(hunters?' · 鲨狼双臂':!bears?' · 鲨虎双臂':'')
-    : '牙吠王'+(hunters?' · 鲨狼双臂':bears?' · 双熊拳':'')+(striker?' · 强袭型':'');
-  const standard=!muscle&&!hunter&&base;
-  const roster=hunter?{gator:['巨鳄','躯干、双腿与尾刃']}:muscle?{gorilla:['大猩猩','头部与胸甲']}:{lion:['狮子','胸躯'],eagle:['雄鹰','头冠与双翼']};
+    : '牙吠王'+(elephant?' · 神象剑盾':hunters?' · 鲨狼双臂':bears?' · 双熊拳':'')+(striker?' · 强袭型':'');
+  const standard=king&&base;
+  const roster=knight?{kong:['红金刚','骑士面盔与胸甲'],eagle:['雄鹰','腰甲与侧翼']}:hunter?{gator:['巨鳄','躯干、双腿与尾刃']}:muscle?{gorilla:['大猩猩','头部与胸甲']}:{lion:['狮子','胸躯'],eagle:['雄鹰','头冠与双翼']};
   if(muscle&&!striker)roster.eagle=['雄鹰','腰甲与侧翼'];
   Object.assign(roster,hunters?{hammer:['锤头鲨','右臂与剑柄'],wolf:['银狼','左臂与月刃']}:bears?{polar:['北极熊','右臂'],bear:['黑熊','左臂']}:{shark:['鲨鱼','右臂'],tiger:['白虎','左臂']});
   if(!hunter)Object.assign(roster,striker?{rhino:['犀牛','下半身'],armadillo:['犰狳','右脚']}:{bison:['野牛','腰部与双腿']});
-  const count=hunter?'三':Object.keys(roster).length===6?'六':'五';
-  Object.assign(profile,{hunter,hunters,arms,legs,bears,striker,standard,combo,roster,muscle,count,
-    library:base?profile.id:[profile.id,arms,legs].join('.')});
+  if(elephant)roster.elephant=['神象','象鼻剑与象面盾'];
+  const count='零一二三四五六七'[Object.keys(roster).length];
+  Object.assign(profile,{knight,elephant,hunter,hunters,arms,legs,bears,striker,standard,combo,roster,muscle,count,
+    library:base?profile.id:[profile.id,arms,legs].join('.')+(elephant?'.elephant':'')});
   $('loadout').hidden=false;
   $('comboTitle').textContent=combo;
   $('comboTitle').title=combo;
-  document.title=combo+' · '+count+'兽合体';
+  document.title=(knight?profile.title:combo)+' · '+count+'兽合体';
   $('unitTotal').textContent=count+'只神兽';
   $('robotName').textContent=combo;
   $('model').setAttribute('aria-label',combo+'三维模型，拖动旋转，滚轮缩放，点选部位调整姿势');
-  function swap(a,l,reset=false){
+  function swap(a,l,reset=false,gear=elephant){
     const next=new URL(location.href);
-    if(reset){next.searchParams.delete('arms');next.searchParams.delete('legs')}
+    next.searchParams.delete('elephant');
+    if(!reset&&a==='originals'&&gear!==knight)next.searchParams.set('elephant',gear?'on':'off');
+    if(reset||knight){next.searchParams.delete('arms');next.searchParams.delete('legs')}
     else{next.searchParams.set('arms',a);if(hunter)next.searchParams.delete('legs');else next.searchParams.set('legs',l)}
     next.searchParams.delete('view');
     location.assign(next.href);
@@ -40,12 +45,19 @@ export function configure(profile){
       btn.onclick=()=>{if(!on)swap(k==='arms'?which:arms,k==='legs'?which:legs)};
     }
   }
+  $('armRow').hidden=knight;
+  $('elephantRow').hidden=!(king||knight);
+  for(const btn of document.querySelectorAll('#elephantRow button')){
+    const on=btn.dataset.elephant==='on';
+    btn.setAttribute('aria-pressed',String(on===elephant));
+    btn.onclick=()=>{if(on!==elephant)swap('originals',legs,false,on)};
+  }
   $('stockParts').disabled=base;
   $('stockParts').onclick=()=>swap(stockArms,stockLegs,true);
   $('kingControls').hidden=false;
   $('carrier').hidden=!standard;
-  $('legRow').hidden=hunter;
-  $('legLabel').hidden=hunter;
+  $('legRow').hidden=hunter||knight;
+  $('legLabel').hidden=hunter||knight;
   if(hunter){
     $('biteRow').hidden=false;
     $('equipMoon').hidden=!hunters;
@@ -59,9 +71,14 @@ export function configure(profile){
   if(!standard){
     $('bookFoot').textContent='按当前选择的神兽展示合体步骤。点选单体可单独查看转轴和折叠。';
     $('kingControls').querySelector('h2').textContent=hunter?'武装与形态':muscle?'武装':bears?'双熊炮与面甲':'武器与面甲';
-    if(muscle){
+    if(muscle||knight){
       $('kingFace').hidden=true;
       $('faceLevel').parentElement.hidden=true;
+    }
+    if(knight)$('kingControls').querySelector('h2').textContent='武装';
+    if(elephant){
+      $('kingControls').querySelector('label[for="sharkSword"]').textContent='象鼻剑延展';
+      $('bookFoot').textContent='参考万代 SMP 说明书第 12 页。点选神象，拖动进度查看象鼻抽出、折腿和剑盾锁合。';
     }
     if(bears)document.querySelector('label[for="sharkSword"]').textContent='双熊炮';
   }
@@ -70,6 +87,7 @@ export function configure(profile){
 export async function assemble(profile,fetchRig){
   const {id,hunter,hunters,muscle,striker,bears,standard,roster}=profile;
   if(!roster||standard||hunter&&hunters)return fetchRig(id);
+  if(profile.knight||profile.elephant)return assembleKnight(profile,fetchRig);
   const source={
     gator:'gaohunter',hammer:'gaohunter',wolf:'gaohunter',
     gorilla:'gaomuscle',bear:'gaomuscle',polar:'gaomuscle',
@@ -144,6 +162,61 @@ export async function assemble(profile,fetchRig){
     for(const part of pack.parts){
       if(part.unit!=='wolf')continue;
       rig.parts.push({...part,ref,ctrl:'Waist',palette:base.gaohunter,omit:pack.links[part.ref].name!=='狼尾月刃'});
+    }
+  }
+  return rig;
+}
+
+// The two forearms have extra elbow and wrist rotations before docking.
+// The sword and shield share the same elephant packet on both bodies.
+async function assembleKnight({knight,elephant,striker,roster},fetchRig){
+  const [knightKit,king,muscle,icarus]=await Promise.all([
+    fetchRig('gaoknight'),fetchRig('gaoking'),knight||striker?fetchRig('gaomuscle'):null,
+    striker?fetchRig('icarus'):null
+  ]);
+  const kit=knight?knightKit:knightKit.mounts.gaoking;
+  const donors={gaoknight:knightKit,gaoking:king,gaomuscle:muscle,icarus};
+  const rig={parts:[],links:[],ctrl:[],mats:[],units:{},origins:{},unpackedBytes:0};
+  const base={};
+  for(const [id,pack] of Object.entries(donors))if(pack){
+    base[id]=rig.mats.length;
+    rig.mats.push(...pack.mats);
+  }
+  const drop=striker ? .348 : 0;
+  for(const orig of kit.ctrl){
+    const key=orig.key,leg=/^(Hip|Knee|Ankle)/.test(key);
+    const wrist=!elephant&&/^(Roll|Wrist)/.test(key);
+    const c=structuredClone(leg&&striker?icarus.ctrl.find(t=>t.key===key):
+      wrist?king.ctrl.find(t=>t.key===key):orig);
+    if(wrist)c.at[0]+=Math.sign(c.at[0])*.21;
+    if(!leg)c.at[1]-=drop;
+    rig.ctrl.push(c);
+  }
+  for(const name of Object.keys(roster)){
+    const leg=name==='rhino'||name==='armadillo';
+    const bare=!elephant&&(name==='shark'||name==='tiger');
+    const id=leg?'icarus':name==='kong'||name==='elephant'?'gaoknight':
+      knight&&name==='eagle'?'gaomuscle':'gaoking';
+    const pack=donors[id],meta=pack.units[name],map=new Map();
+    const timeline=leg||bare?pack:kit;
+    const seat=leg?muscle.locations[name]:null;
+    rig.units[name]={...meta,url:'./assets/'+id+'/'+meta.file};
+    rig.origins[name]=seat?seat.origin:timeline.origins[name];
+    rig.unpackedBytes+=meta.bytes;
+    timeline.links.forEach((node,i)=>{
+      if(node.unit!==name)return;
+      const link=structuredClone(seat&&node.parent<0?seat.root:node);
+      map.set(i,rig.links.length);
+      if(link.parent<0){
+        if(!leg)for(const pt of link.points.slice(0,2))pt[1]-=drop;
+        if(bare)link.points[0][0]+=Math.sign(link.points[0][0])*.21;
+      }else link.parent=map.get(link.parent);
+      rig.links.push(link);
+    });
+    let j=0;
+    for(const part of pack.parts)if(part.unit===name){
+      const index=leg||bare?part.ref:kit.refs[name][j++];
+      rig.parts.push({...part,ref:map.get(index),palette:base[id]});
     }
   }
   return rig;

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
-<title>牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王与牙吠猎人 · 百兽合体</title>
+<title>牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王、牙吠猎人与牙吠骑士 · 百兽合体</title>
 <meta name="theme-color" content="#111317">
-<meta name="description" content="转动、拆合和摆放牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王与牙吠猎人的交互式 3D 模型，查看神兽变形过程，试换双臂和腿部。">
+<meta name="description" content="转动、拆合和摆放牙吠神、牙吠伊卡洛斯、牙吠王、牙吠肌肉王、牙吠猎人与牙吠骑士的交互式 3D 模型，查看神兽变形过程，替换双臂、腿部或装备神象剑盾。">
 <link rel="icon" href="./icons/emblem.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -41,6 +41,13 @@
 <path d="M17 37 24 39 31 37 24 41Z"/>
 </svg>
 <span><strong><i>牙吠</i>猎人</strong><b>GAO HUNTER</b></span></a>
+<a href="?model=gaoknight" data-model="gaoknight" aria-label="牙吠骑士">
+<svg class="logo" viewBox="0 0 48 41" aria-hidden="true">
+<path d="M24 0 27 6 26 9 34 11 32 16 28 16 24 19 20 16 16 16 14 11 22 9 21 6ZM2 5H18L15 9H7L9 14 4 16ZM46 5H30L33 9H41L39 14 44 16Z"/>
+<path fill-rule="evenodd" d="M3 17 11 14 16 19 22 21V40L9 37ZM8 21 12 33 18 35V24L13 22 11 19ZM45 17 37 14 32 19 26 21V40L39 37ZM40 21 36 33 30 35V24L35 22 37 19Z"/>
+<path d="M1 18 7 36 2 33ZM47 18 41 36 46 33Z"/>
+</svg>
+<span><strong><i>牙吠</i>骑士</strong><b>GAO KNIGHT</b></span></a>
 </nav>
 <div class="tools">
 <button id="install" class="tool" hidden title="安装应用" aria-label="安装应用">
@@ -88,7 +95,7 @@
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg><span id="comboTitle" aria-live="polite"></span></h2>
     <button class="small" id="stockParts" data-icon="reset" title="恢复标准搭配">恢复标准</button>
   </div>
-  <div class="pair" role="group" aria-labelledby="armLabel">
+  <div class="pair" id="armRow" role="group" aria-labelledby="armLabel">
     <span id="armLabel">双臂</span>
     <button data-arms="originals" aria-pressed="false" title="牙吠王的鲨鱼与白虎">鲨鱼＋白虎</button>
     <button data-arms="bears" aria-pressed="false" title="牙吠肌肉王的北极熊与黑熊">北极熊＋黑熊</button>
@@ -98,6 +105,11 @@
     <span id="legLabel">腿部</span>
     <button data-legs="bison" aria-pressed="false" title="牙吠王的野牛">野牛</button>
     <button data-legs="rhino" aria-pressed="false" title="牙吠伊卡洛斯的犀牛与犰狳">犀牛＋犰狳</button>
+  </div>
+  <div class="pair" id="elephantRow" role="group" aria-labelledby="elephantLabel" hidden>
+    <span id="elephantLabel">武装</span>
+    <button data-elephant="off" aria-pressed="false" title="卸下神象剑盾">常规</button>
+    <button data-elephant="on" aria-pressed="false" title="为鲨鱼与白虎装备神象剑盾">神象剑盾</button>
   </div>
 </div>
 <div id="bookPane" hidden>

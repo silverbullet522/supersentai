@@ -249,14 +249,14 @@ header{gap:8px;padding-inline:20px}
 #equipMoon{margin:0 0 0 auto;min-height:29px;padding-inline:8px;border:1px solid #ff99454d;color:#ffad76;background:#ff88280d}
 #equipMoon:hover,#equipMoon[aria-pressed=true]{background:#ff882821;border-color:#cc7843;color:#ffbc8c}
 #kingControls .row:has(#equipMoon:not([hidden])){gap:4px;flex-wrap:wrap}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"]) .poseJoints{padding-top:16px}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"]) .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"]) .pose{padding:7px 10px;justify-content:center}
-body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"]) .pose span{font-size:12px}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .poseJoints{padding-top:16px}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose canvas{transform:none;object-position:center 42%;height:calc(100% - 16px)}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose{padding:7px 10px;justify-content:center}
+body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose span{font-size:12px}
 #carrier{color:#ffac74;border:1px solid #ff99454d;background:#ff88280d;margin-left:auto;margin-right:0}
 #carrier:hover{background:#ff882821;color:white}
-@media(max-width:1260px){
-  #modelNav::before{display:none}
+@media(max-width:1480px){#modelNav::before{display:none}}
+@media(max-width:1360px){
   #modelNav a{padding:5px 11px;gap:8px}
   #modelNav span{font-size:14px}
   #modelNav b{font-size:10px}
@@ -267,58 +267,59 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   .accessories{padding:10px 0}
   .accessories :is(.row:not(:first-child),#biteRow .row){margin-top:7px}
   .accessories input{height:22px}
-  body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"]) .pose{padding:4px 1px}
+  body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[data-model="gaohunter"],[data-model="gaoknight"]) .pose{padding:4px 1px}
   #modelNav b{display:none}
   #modelNav a{height:36px;padding:5px 10px;gap:6px}
   #modelNav span{letter-spacing:0}
   #modelNav .logo{width:23px;height:22px}
 }
-@media(min-width:801px) and (max-width:1050px){
+@media(min-width:801px) and (max-width:1200px){
   #modelNav a{gap:6px;padding-inline:8px}
   #modelNav span{font-size:13px}
   #snapshot{width:36px;gap:0;padding:0;margin-left:0;font-size:0}
   .tools{gap:3px}
 }
-@media(max-width:926px){
+@media(max-width:1050px){
   #modelNav b{display:none}
   #modelNav span{letter-spacing:0}
   header{padding-inline:8px;gap:6px}
-  #modelNav{gap:2px;flex:1;max-width:480px}
+  #modelNav{gap:2px;flex:1;max-width:610px}
   #modelNav a{padding:0;gap:2px;flex:1;flex-direction:column;height:min(46px,calc(var(--bar) - 5px));border-radius:7px}
   #modelNav span{font-size:13px}
   #modelNav .logo{width:22px;height:20px}
   .tools{flex:none}
   .tools .divider{display:none}
 }
-@media(max-width:565px){
-  #modelNav strong i{display:none}
-  header{padding-inline:6px}
+@media(min-width:501px) and (max-width:612px), (max-width:430px){
+  #modelNav a:not([aria-current]) strong i{display:none}
+  #modelNav a[aria-current]{padding-inline:5px}
 }
-@media(max-width:430px){
+@media(min-width:501px) and (max-width:556px){
   #modelNav span{font-size:12px}
-  #modelNav .logo{width:20px;height:19px}
-  .tools button.tool{width:28px}
-  #snapshot{width:28px;margin-left:1px}
 }
-@media(max-width:384px){
-  header{padding-inline:3px;gap:3px}
-  .tools{gap:0}
-  .tools button.tool,#snapshot{width:25px}
+/* On phones the six models share a row, leaving the tools at full touch size. */
+@media(max-width:500px){
+  :root{--bar:86px}
+  header{position:relative;display:grid;grid-template-rows:46px 36px;gap:0;padding:2px 6px;justify-content:stretch}
+  #modelNav{gap:1px}
+  #modelNav a{height:44px}
+  #modelNav span{font-size:12px}
+  #modelNav a[aria-current] b{display:block;position:absolute;left:12px;bottom:14px;pointer-events:none;font-size:11px}
+  .tools{justify-self:end}
+  .tools button.tool,#snapshot{height:34px;width:34px}
+}
+@media(max-width:345px){
   #modelNav span{font-size:11px}
-}
-@media(max-width:346px){
-  header:has(#install:not([hidden])) #modelNav{gap:0}
-  header:has(#install:not([hidden])) #modelNav span{font-size:10px}
-  header:has(#install:not([hidden])) #modelNav a{border:none}
+  .tools button.tool,#snapshot{width:31px}
 }
 
-/* Shared arm and leg selectors stay in the panel when the mode changes. */
+/* Shared part and equipment selectors stay in the panel when the mode changes. */
 #loadout{display:grid;gap:7px;padding:12px 0 15px;border-bottom:1px solid var(--line)}
 #loadout h2{font-size:14px;letter-spacing:.2px;gap:7px}
 #loadout h2 svg{width:16px;height:16px}
 #stockParts{flex:none;min-height:28px;margin-right:0;padding-inline:5px 1px}
 #loadout .pair{display:grid;grid-template-columns:31px repeat(var(--pairs,3),minmax(0,1fr));align-items:center;gap:5px;font-size:12px}
-#legRow{--pairs:2}
+#legRow,#elephantRow{--pairs:2}
 .pair span{color:#afb6c2}
 .pair button{height:34px;background:#202329;border:1px solid #353941;border-radius:6px;color:#c7ced9}
 .pair button[aria-pressed="true"]{border-color:#cc7843;color:#ffad76;background:#37281f;font-weight:600}
@@ -326,6 +327,8 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
 #unitList:has(.beast:nth-child(3):last-child){--tiles:3}
 #unitList:has(.beast:nth-child(4):last-child){--tiles:4}
 #unitList:has(.beast:nth-child(6)){--tiles:6}
+#unitList:has(.beast:nth-child(7)){--tiles:7}
+#unitList:has(.beast:nth-child(7)) .change{padding-inline:4px}
 @media(max-width:800px),(max-height:590px){
   #loadout{padding:8px 0 11px;gap:5px}
   #loadout .pair{grid-template-columns:28px repeat(var(--pairs,3),minmax(0,1fr));gap:4px}
@@ -338,8 +341,10 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   #loadout:not([hidden]) ~ #modulePanel #unitList{gap:var(--gap);margin:10px 0 12px}
   #loadout:not([hidden]) ~ #modulePanel #foldTips{margin-top:8px}
   #unitList{--rows:var(--tiles,5)}
+  #loadout:has(#armRow:not([hidden]),#legRow:not([hidden])):has(#elephantRow:not([hidden])) ~ #modulePanel{--extra:41px}
+  #loadout:has(#armRow[hidden]):has(#legRow[hidden]) ~ #modulePanel{--extra:-41px}
   body:not(.inspect) #loadout:not([hidden]) ~ #modulePanel .beast{
-    height:clamp(46px,calc((100dvh - var(--bar) - var(--spare) - (var(--rows) - 5) * var(--gap)) / var(--rows)),90px);
+    height:clamp(46px,calc((100dvh - var(--bar) - var(--spare) - var(--extra,0px) - (var(--rows) - 5) * var(--gap)) / var(--rows)),90px);
   }
 }
 @media(min-width:801px) and (max-height:850px) and (min-height:591px){
@@ -358,12 +363,13 @@ body:is([data-model="icarus"],[data-model="gaoking"],[data-model="gaomuscle"],[d
   #loadout .pair{font-size:11px;grid-template-columns:24px repeat(var(--pairs,3),minmax(0,1fr))}
   #kingControls .row:has(#equipMoon:not([hidden])) h2{font-size:14px;gap:5px}
 }
-/* Two columns keep the sixth animal and the main action on short desktop screens. */
+/* Keep large rosters in two columns on short desktop screens. */
 @media(min-width:801px) and (min-height:591px) and (max-height:803px){
   body:not(.inspect) #unitList:has(.beast:nth-child(6)){
     --rows:3;
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
+  body:not(.inspect) #unitList:has(.beast:nth-child(7)){--rows:4}
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) .beast{position:relative;min-height:62px;padding:0 6px 0 2px}
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) .select{gap:0;padding:0}
   body:not(.inspect) #unitList:has(.beast:nth-child(6)) .art{width:calc(100% - 48px)}

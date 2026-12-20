@@ -51,6 +51,7 @@ export function solveLinks(spans, getAmount, railAssist=0, shield=0, gaze=0, veh
    if(tr.name==='牛首接合')v=ramp(t,14,20)-ramp(t,30,35);
    const release=Math.max(moon,bite*4,t/25);
    if(tr.shaft)v=Math.max(v,1-ramp(release,0,.35));
+   if(tr.extend)v=ramp(shield,0,1);
    if(tr.pull)v=Math.max(v,ramp(bite,0,1));
    tr.amount=v;
    at.copy(tr.origin).addScaledVector(tr.rail,v);
