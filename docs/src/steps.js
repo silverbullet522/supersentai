@@ -54,3 +54,40 @@ export const kingSteps=[
  ['14','收翼转正','将双翼向内折，把头盔转向正面，对准狮首两侧的卡槽。',[2,23,2,2,2]],
  ['15','头冠落座','将雄鹰落到狮子背上，头冠压回定位。进入「关节摆姿」可装备鲨尾剑或切换面甲。',0]
 ];
+
+export function combinationSteps({muscle,striker,bears,roster,count}){
+ const keys=Object.keys(roster), at=Object.fromEntries(keys.map(k=>[k,75]));
+ const steps=[['集结',count+'兽就位','检查当前换装组合，依次折叠腿部、胸躯和双臂。',75]];
+ const push=(title,help,values)=>{
+  Object.assign(at,values);
+  steps.push([String(steps.length).padStart(2,'0'),title,help,keys.map(k=>at[k])]);
+ };
+ const arms=n=>bears?{polar:n,bear:n}:{shark:n,tiger:n};
+ if(striker){
+  push('犀牛翻转','翻起犀牛躯干，分开前后两段。',{rhino:58});
+  push('展开双腿','翻下犀牛头部，后半身转成另一只脚，打开脚背的收纳位。',{rhino:35});
+  push('犰狳收拢','折回小爪，卷起甲片，让犰狳从前方接入右脚。',{rhino:0,armadillo:0});
+ }else{
+  push('野牛展开','抬起牛颈，收起四蹄，打开背甲。',{bison:55});
+  push('分开双腿','翻转车身、转出牛首，放平两侧脚底。',{bison:0});
+ }
+ if(muscle){
+  if(!striker){
+   push('雄鹰翻身','将鹰首转向下方，尾羽折到身后。',{eagle:45});
+   push('雄鹰变为腰甲','把银翼折到野牛腰部两侧，鹰首放在双角之间。',{eagle:0});
+  }
+  push('猩猩收拳','将长臂向后折，收起猩首和胸前红色饰板。',{gorilla:60});
+  push('翻出双肩炮','翻转身躯，将银框背甲移到身前，后足转到双肩后方。',{gorilla:48});
+  push('展开头部','升起金色面罩与头顶银鳍，伸出腹部接头。',{gorilla:35});
+  push('腰部对接',striker?'银色腰封对准犀牛的黑色转盘。':'上身对准雄鹰背部的接头，压合腰部。',{gorilla:0});
+ }else{
+  push('狮子折腿','将后腿翻到背上，再折回前腿。',{lion:53});
+  push('胸躯对接','狮首向前，腹部插槽与胯部转轴接合。',{lion:0});
+  push('折叠头冠','翻起尾羽，露出机器人面部，双翼翻至金色一面。',{eagle:50});
+  push('雄鹰落座','将头盔转正，两翼环绕狮头。',{eagle:0});
+ }
+ push(bears?'双熊收爪':'鲨虎折叠',bears?'折回前后爪，将熊首转向手腕。':'白虎回收虎爪，鲨鱼折回胸鳍，尾刃收到臂后。',arms(59));
+ push('展开肩甲',bears?'将双熊背甲转为肩甲，展开两侧肩销。':'转正肩徽，展开肩部的连接销。',arms(35));
+ steps.push([String(steps.length).padStart(2,'0'),'双臂接合',bears?'北极熊接右肩，黑熊接左肩。到「关节摆姿」可展开双熊炮。':'鲨鱼接右肩，白虎接左肩。到「关节摆姿」可装备鲨尾剑。',0]);
+ return steps;
+}

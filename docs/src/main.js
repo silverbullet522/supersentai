@@ -1,3 +1,4 @@
+import { configure, assemble } from './assembly.js';
 const text = document.querySelector('#loadText');
 const bar = document.querySelector('#loadBar');
 const retry = document.querySelector('#retry');
@@ -7,7 +8,6 @@ const selection = Array.from(document.querySelectorAll('#modelNav [data-model]')
   .find(link => link.dataset.model === requested) || document.querySelector('#modelNav [aria-current]');
 const modelId = selection.dataset.model;
 const title = selection.getAttribute('aria-label');
-const assetRoot = modelId === 'gaogod' ? './assets/' : './assets/' + modelId + '/';
 const profile = { id: modelId, title, combined: modelId === requested };
 
 document.querySelector('#modelNav [aria-current]')?.removeAttribute('aria-current');
@@ -26,6 +26,8 @@ if (modelId === 'icarus') {
   document.querySelector('#kingControls').hidden = false;
   document.querySelector('#carrier').hidden = false;
 }
+
+configure(profile);
 
 retry.addEventListener('click', () => location.reload());
 window.addEventListener('beforeinstallprompt', event => {
@@ -53,12 +55,14 @@ function decodeBase64(text) {
 }
 
 async function loadModel() {
-  const rig = await (await get(assetRoot + 'rig.json')).json();
+  const path=key=>'./assets/'+(key==='gaogod'?'':key+'/');
+  const assetRoot=path(modelId);
+  const rig=await assemble(profile,async key=>(await get(path(key)+'rig.json')).json());
   const groups = new Map();
   let loaded = 0;
   // JSON is served as a normal page resource even with download managers installed.
   await Promise.all(Object.entries(rig.units).map(async ([name, unit]) => {
-    const asset = await (await get(assetRoot + unit.file)).json();
+    const asset = await (await get(unit.url || assetRoot + unit.file)).json();
     if (asset.unit !== name || asset.data.length !== unit.encoded) {
       throw new Error('Incomplete model group: ' + name);
     }
@@ -85,7 +89,7 @@ async function loadModel() {
   if (offset !== buffer.length || [...groups.values()].some(g => g.read !== g.bytes.length)) {
     throw new Error('Model layout mismatch');
   }
-  text.textContent = '正在装配五只神兽…';
+  text.textContent = '正在装配'+(profile.count||'五')+'只神兽…';
   return { rig, geometry: buffer.buffer };
 }
 
